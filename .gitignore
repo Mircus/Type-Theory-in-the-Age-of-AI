@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+book/*.log
+book/*.aux
+book/*.out
+book/book.pdf
