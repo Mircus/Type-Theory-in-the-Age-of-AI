@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Type Theory in the Age of AI · Workshop</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#072539;--green:#006b69;--red:#b63419;--mint:#75dbca;--gold:#ffd071;--paper:#fffdf6;--rule:#c8d6d4}
+body{background:#eaf0ec;color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0}
+header{background:var(--ink);color:var(--paper);padding:22px max(5%,calc((100% - 1110px)/2))}
+header div{display:flex;align-items:center;gap:15px;justify-content:space-between}
+header strong{font:normal clamp(21px,3vw,30px) Georgia,serif}
+small,.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.7px;text-transform:uppercase}
+header small{color:var(--gold)}
+main{margin:36px auto;display:grid;grid-template-columns:234px 1fr;gap:32px;max-width:1160px;padding:0 24px}
+nav{display:flex;flex-direction:column;gap:5px}
+nav small{padding:8px 12px;color:var(--green)}
+nav a{padding:13px 12px;border-radius:6px;text-decoration:none;font-weight:650;display:flex;gap:12px;font-size:15px;color:var(--ink)}
+nav a span{font-size:12px;align-self:center;color:var(--green)}
+nav a:hover{background:white}
+nav a[aria-current]{background:var(--green);color:white}nav a[aria-current] span{color:#ffdc93}
+article{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:clamp(19px,3vw,36px);min-width:0}
+h1{font:normal clamp(30px,4vw,43px)/1.06 Georgia,serif;margin:9px 0 14px;letter-spacing:-1px}
+.eyebrow{color:var(--red)}p{margin:9px 0 18px;max-width:75ch}
+button,select,input{font:inherit;color:var(--ink);border:1px solid #819a98;border-radius:5px;background:white;padding:7px 11px;max-width:100%}
+button,select{cursor:pointer} button:hover{border-color:var(--green);background:#ebf8f3}
+:focus-visible{outline:3px solid #df6e2e;outline-offset:3px}
+form{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:20px 0}
+label{display:grid;gap:5px;font-size:14px;font-weight:600;max-width:100%}
+input[type=text]{width:150px;letter-spacing:1px}
+#panel{background:var(--ink);color:white;border-radius:7px;padding:14px;overflow:hidden}
+svg{width:100%;display:block}svg text{font:20px Georgia,serif;fill:var(--paper);text-anchor:middle;dominant-baseline:middle}
+svg .note{font:15px system-ui,sans-serif;fill:var(--mint)}
+svg .em{fill:var(--gold);font:bold 24px Georgia,serif}
+#result{font-weight:600;color:var(--green);padding:13px 0 6px}
+#prompt{font:19px/1.4 Georgia,serif;margin:14px 0}
+summary{cursor:pointer;color:var(--green);font-weight:700}
+details{padding:13px 0;border-top:1px solid var(--rule)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--rule);padding-top:17px}
+code{font-size:13px;overflow-wrap:anywhere}
+footer a{font-size:14px;font-weight:bold;color:var(--green)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 6px;border-bottom:1px solid #335060;overflow-wrap:anywhere}
+.row:last-child{border:0}.row b{color:var(--mint);white-space:nowrap}.row .fail{color:var(--gold)}
+@media(max-width:800px){main{display:block;margin:12px auto;padding:0 10px}nav{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px}nav small{display:none}nav a{padding:8px;font-size:13px;gap:6px}header div{flex-wrap:wrap;gap:4px}header{padding:16px}#panel{padding:6px}form{gap:8px}select{padding:6px}svg .note{font-size:20px}svg text{font-size:24px}footer{flex-wrap:wrap}}
+</style>
+<header><div><strong>Type Theory in the Age of AI</strong><small>Math for the Impatient</small></div></header>
+<main><nav aria-label="Workshop exercises"><small>Six experiments</small></nav>
+<article><div class="eyebrow" id="pages"></div><h1></h1>
+<p id="intro"></p><form onsubmit="return false"></form>
+<div id="panel"></div><div role="status" id="result"></div>
+<p id="prompt"></p>
+<details><summary>Why does this happen?</summary><p id="why"></p></details>
+<footer><code></code><a id="next"></a></footer></article></main>
+<noscript>Enable JavaScript locally or use the Python exercises.</noscript>
+<script>
+'use strict'
+const $ = s=>document.querySelector(s), form=$('form'), panel=$('#panel')
+const val=id=>document.getElementById(id).value
+const select=(id,label,items,start=0)=>'<label>'+label+'<select id="'+id+'">'+items.map((s,i)=>'<option '+(i===start?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'
+const button=(label,op)=>'<button type="button" data-op="'+op+'">'+label+'</button>'
+const list=(id,label,s)=>'<label>'+label+'<input type="text" autocomplete="off" id="'+id+'" maxlength="10" value="'+s+'"></label>'
+const text=(x,y,t,cls='')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'">'+t+'</text>'
+const line=(x,y,u,v,c='#75dbca')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="2"/>'
+const dot=(x,y,r=5,c='#ffd071')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+function draw(s,desc,h=200){panel.innerHTML='<svg role="img" aria-label="'+desc+'" viewBox="0 0 600 '+h+'">'+s+'</svg>'}
+function row(a,b,fail=false){return '<div class="row"><span>'+a+'</span><b class="'+(fail?'fail':'')+'">'+b+'</b></div>'}
+const maps=['Identity','Flip','Always 0','Always 1']
+const apply=(id,x)=>[x,1-x,0,1][document.getElementById(id).selectedIndex]
+const bits=[0,1], pair=['Identity','Flip']
+let walk=''
+const labs=[
+{
+name:'Transform a process',pages:'7–8',title:'What surrounds the process?',
+intro:'Choose three maps on bits. The new process takes b through g, then h, then f. Each row traces one possible input.',
+controls:()=>select('g','First · g',maps,1)+select('h','Middle · h',maps)+select('f','Last · f',maps,1),
+update(){
+ let s=['b','g(b)','h(g(b))','f(h(g(b)))'].map((v,i)=>text(68+i*154,28,v,'note')).join('')
+ const outputs=bits.map((b,r)=>{
+  const y=82+71*r; let x=b
+  s+=text(68,y,x,'em')
+  ;['g','h','f'].forEach((id,i)=>{x=apply(id,x);s+=line(91+154*i,y,193+154*i,y)+text(222+i*154,y,x,'em')})
+  return x})
+ draw(s,'Two traces through the three chosen bit functions')
+ const unit=bits.every(b=>apply('f',apply('g',b))===b)
+ return 'Outputs for 0 and 1 are '+outputs.join(' and ')+'. The transformer '+(unit?'preserves':'does not preserve')+' the identity.'
+},
+prompt:'Set h to identity. Which choices of f and g return both inputs unchanged? Now set h to Always 0.',
+why:'The transformed identity is f ∘ g. This must equal the identity on B. For a non-identity h the output can change even if this law holds. On bits both sets have the same finite size. The Python examples also try maps between different sets.'
+},
+{
+name:'Count the fibers',pages:'14–16',title:'One answer or a whole section?',
+intro:'Each vertical column is a fiber. Pick one point anywhere for a dependent sum. A dependent product requires one choice in every column.',
+controls:()=>[2,3,2,3].map((n,i)=>select('n'+i,'Fiber '+i,[0,1,2,3,4],n)).join('')+button('Empty fiber 0','empty'),
+update(){
+ const ns=[0,1,2,3].map(i=>+val('n'+i))
+ let s=''
+ ns.forEach((n,i)=>{let x=80+146*i;s+=line(x,24,x,157,'#406579')+text(x,181,'B('+i+')','note')
+ if(!n)s+=text(x,91,'∅','em')
+ for(let j=0;j<n;j++)s+=dot(x,146-36*j,8,j===0?'#ffd071':'#75dbca')})
+ let count=ns.reduce((a,b)=>a*b,1)
+ if(count)s+=line(80,146,518,146,'#ffd071')
+ draw(s,'Fiber sizes '+ns.join(', ')+'. Gold points show the first available choices.')
+ return 'Σ has '+ns.reduce((a,b)=>a+b)+' pairs. Π has '+count+' sections. '+(count?'Gold shows one section.':'No section can cross an empty fiber.')
+},
+prompt:'Can you keep the sum at ten while reducing the product to zero?',
+why:'The sizes 0, 3, 3, 4 work. The sum counts tagged choices. Independent choices multiply, so any empty factor kills the product. A base with no inputs at all is different. It admits exactly one empty section.'
+},
+{
+name:'Compare two routes',pages:'3, 9, 25, 31',title:'Every map is reversible. Do they agree?',
+intro:'Translate one channel from A to C, either through B or directly. Choose identity or flip on each edge. Count one unit of work per flip.',
+controls:()=>select('u','A → B',pair,1)+select('v','B → C',pair,1)+select('w','A → C',pair,1)+select('x','Input',[0,1]),
+update(){
+ const x=+val('x'), y=apply('u',x), z=apply('v',y), d=apply('w',x)
+ const cost=id=>document.getElementById(id).selectedIndex
+ let s=text(70,32,'A','note')+text(300,32,'B','note')+text(530,32,'C','note')
+ ;[x,y,z].forEach((a,i)=>s+=text(70+230*i,78,a,'em'))
+ s+=text(70,162,x,'em')+text(530,162,d,'em')
+ ;[['u',96,204,274,78],['v',326,406,504,78],['w',96,300,504,162]].forEach(([id,l,m,r,h])=>{s+=line(l,h,r,h)+text(m,h-19,val(id),'note')})
+ draw(s,'Via B gives '+z+'. Direct gives '+d+'.')
+ return 'Via B costs '+(cost('u')+cost('v'))+'. Direct costs '+cost('w')+'. '+(d===z?'Both routes agree on both bits.':'Routes disagree on both bits.')
+},
+prompt:'Repair the triangle by changing just the direct edge. Does the repair also make the costs equal?',
+why:'Two flips act like identity on bits, while spending two units. The direct identity costs zero. The bit calculation models the action of transport. It does not construct a universe or prove univalence.'
+},
+{
+name:'Measure a loop',pages:'26–30',title:'What can a bit remember?',
+intro:'Take a positive or a negative turn. A lift to the integer cover tracks the signed number of turns. A second detector only records parity.',
+controls:()=>button('− Turn','minus')+button('+ Turn','plus')+button('Try ++−','example')+button('Reset','reset'),
+update(){
+ let n=0, s='', levels=[0]
+ for(const c of walk){n+=c==='+'?1:-1;levels.push(n)}
+ const low=Math.min(-2,...levels), high=Math.max(2,...levels)
+ const X=i=>54+i*482/Math.max(5,walk.length), Y=k=>27+140*(high-k)/(high-low)
+ for(let k=low;k<=high;k++){s+=line(42,Y(k),556,Y(k),'#355268');if([low,high,0].includes(k))s+=text(19,Y(k),k,'note')}
+ levels.forEach((v,i)=>{if(i)s+=line(X(i-1),Y(levels[i-1]),X(i),Y(v));s+=dot(X(i),Y(v),i===walk.length?7:4)})
+ s+=text(300,198,walk||'constant loop','note')
+ draw(s,'Successive levels '+levels.join(', '),220)
+ form.querySelectorAll('[data-op="minus"],[data-op="plus"]').forEach(b=>b.disabled=walk.length>=12)
+ return 'Winding number '+n+' · test bit '+Math.abs(n%2)+' · '+walk.length+' of 12 steps.'+(walk.length===12?' Reset to start again.':'')
+},
+prompt:'Find a nonzero winding number that gives the same bit as the constant loop. Then compare ++− and +.',
+why:'Odd and even windings are the only two classes that the bit can distinguish. The integer trace uses the circle theorem in the booklet. Calculating with words in a generator and its inverse does not establish that theorem.'
+},
+{
+name:'Break a sorter',pages:'34',title:'How little can a sorter do?',
+intro:'Type a string of digits for each list. Every digit is one entry. Empty output is allowed. Try to pass the first two contracts and fail the third.',
+controls:()=>list('xs','Input','001')+list('ys','Proposed output','')+button('Find shortest failure','search'),
+update(){
+ const x=val('xs'),y=val('ys')
+ if(!/^\d*$/.test(x+y)){panel.textContent='Enter digits only.';return 'Each list takes at most ten digits.'}
+ const [a,b,c]=audit(x,y)
+ panel.innerHTML=[['Nondecreasing',a],['Ordered, same length and same set',b],['Ordered, same multiplicities',c]].map(([label,test])=>row(label,test?'Pass':'Fail',!test)).join('')
+ return '['+[...x].join(', ')+'] → ['+[...y].join(', ')+']. '+(b&&!c?'Counterexample found.':c?'This output is a valid sort.':'Try another candidate.')
+},
+prompt:'Can you produce the failure using only two entries? The search button checks binary inputs in increasing length.',
+why:'At length two the support fixes multiplicity. At length three, 001 and 011 use the same digits but in different proportions. Even if all checks pass for one input, the algorithm still owes an argument for every input.'
+},
+{
+name:'Find a completion',pages:'36–37',title:'Can all three choices survive?',
+intro:'A legal triple has exactly one 1. Each contributor fixes a bit or leaves it open. The first three rows forget one choice at a time. The last keeps every commitment.',
+controls:()=>['A','B','C'].map(id=>select(id,id,['0','1','?'])).join('')+button('Free all','free'),
+update(){
+ const p=['A','B','C'].map(val).join('')
+ const rows=[p.slice(0,2)+'?',p[0]+'?'+p[2],'?'+p.slice(1),p]
+ panel.innerHTML=rows.map((r,i)=>row(['A and B','A and C','B and C','All three'][i]+' · '+r,extend(r).join(' / ')||'None',!extend(r).length)).join('')
+ const n=extend(p).length
+ return n?'The full pattern has '+n+' completion'+(n===1?'':'s')+'.':rows.slice(0,3).every(r=>extend(r).length)?'Every pair extends, but no triple retains all three choices.':'A pair already conflicts with the rule.'
+},
+prompt:'Start at 000. Which position must change to keep A and B? Can you keep the same repair when B and C must stay fixed?',
+why:'Each pair can point to a different witness. A joint solution requires one common witness. Setting C to ? reveals the unique completion 001 of 00. Setting A and B to 1 makes the fiber empty.'
+}]
+function audit(x,y){
+ const sorted=s=>[...s].sort().join(''), set=s=>sorted(new Set(s))
+ const a=y===sorted(y)
+ return [a,a&&x.length===y.length&&set(x)===set(y),a&&sorted(x)===y]
+}
+function shortest(){
+ for(let n=0;n<=3;n++)for(let i=0;i<2**n;i++)for(let k=0;k<=n;k++){
+  const x=n?i.toString(2).padStart(n,'0'):'', y='0'.repeat(n-k)+'1'.repeat(k)
+  const [,b,c]=audit(x,y)
+  if(b&&!c)return [x,y]
+ }
+}
+function extend(p){return ['001','010','100'].filter(t=>[...p].every((c,i)=>c==='?'||c===t[i]))}
+let index=0
+function update(){$('#result').textContent=labs[index].update()}
+function show(){
+ index=/^#lab[1-6]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0
+ const lab=labs[index]; walk=''
+ $('nav').innerHTML='<small>Six experiments</small>'+labs.map((l,i)=>'<a '+(i===index?'aria-current="page"':'')+' href="#lab'+(i+1)+'"><span>0'+(i+1)+'</span>'+l.name+'</a>').join('')
+ $('#pages').textContent='Lab 0'+(index+1)+'   /   Booklet pp. '+lab.pages
+ $('h1').textContent=lab.title; $('#intro').textContent=lab.intro
+ form.innerHTML=lab.controls(); $('#prompt').textContent=lab.prompt
+ $('details').open=false; $('#why').textContent=lab.why
+ $('code').textContent='python3 check.py '+(index+1)
+ $('#next').href='#lab'+((index+1)%6+1); $('#next').textContent=index===5?'Back to lab 1 ↗':'Next lab →'
+ update()
+}
+form.addEventListener('input',update)
+form.addEventListener('click',e=>{
+ const op=e.target.dataset.op
+ if(!op)return
+ if(op==='empty')$('#n0').value='0'
+ if(op==='plus'&&walk.length<12)walk+='+'
+ if(op==='minus'&&walk.length<12)walk+='-'
+ if(op==='example')walk='++-'
+ if(op==='reset')walk=''
+ if(op==='search')[$('#xs').value,$('#ys').value]=shortest()
+ if(op==='free')for(const id of ['A','B','C'])$('#'+id).value='?'
+ update()
+})
+window.addEventListener('hashchange',show)
+show()
+</script></html>
