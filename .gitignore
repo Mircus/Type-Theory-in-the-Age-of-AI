@@ -1,15 +1,10 @@
 __pycache__/
 *.py[cod]
 .DS_Store
-book/*.log
-book/*.aux
-book/*.out
-book/book.pdf
-book/detours.pdf
-book/detbuild
-book/env.sh
-book/log
-book/*.fmt
 *.agdai
 *.olean
 .ipynb_checkpoints/
+
+# Keep publishing sources and companion PDFs out of the workshop.
+/book/
+/Detours.pdf

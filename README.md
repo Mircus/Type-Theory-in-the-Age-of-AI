@@ -1,73 +1,87 @@
 # Type Theory in the Age of AI
 
-**Math for the Impatient · Second edition · v2.0**
+<p align="center">
+  <a href="Type_Theory_in_the_Age_of_AI_2e.pdf"><img src="assets/cover.jpg" width="224" alt="Cover of Type Theory in the Age of AI, second edition. A figure climbs a staircase that loops through a twisted ribbon."></a>
+</p>
 
-Two networks both compute the absolute value. Average their weights, and suddenly every answer is zero. What information did you need to keep?
+<p align="center"><strong>Math for the Impatient</strong> · Second edition · 40 illustrated pages</p>
 
-## Start with the experiment
+<p align="center">
+  <a href="Type_Theory_in_the_Age_of_AI_2e.pdf"><strong>Read the book</strong></a> ·
+  <a href="https://colab.research.google.com/github/Mircus/Type-Theory-in-the-Age-of-AI/blob/main/notebooks/02_Alignment.ipynb">Try the model experiment</a> ·
+  <a href="https://github.com/Mircus/Type-Theory-in-the-Age-of-AI/archive/refs/heads/main.zip">Download the workshop</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-1. Extract the whole archive. Open `workshop.html` in a browser and choose **07 · Merge two models**. The six numbered exercises and the extra model studio run offline.
-2. Keep the input at 3. Predict the answer at a 50% mix. Compare **Use slot numbers** with **Align by swapping**. Read pages 22–24.
-3. Open [Google Colab](https://colab.research.google.com/), select **File → Upload notebook**, choose `notebooks/02_Alignment.ipynb` and select **Runtime → Run all**. The last cells ask what a model explanation should do when two units tie.
+**Two neural networks agree on every possible input. Can you safely average their weights?**
 
-Each notebook runs independently with Python 3. The saved plots and outputs show the initial run. To use a local Jupyter environment, install IPython and Matplotlib. No credentials, external data or cloud drive are needed by the code.
+Both networks compute the absolute value of a number. Give them 3 and each returns 3. Average their weights and the new network returns zero. Give it any other number and it still returns zero.
 
-## Find the same idea in four places
+The two networks list their hidden units in opposite orders. Exchange the units in one network before averaging and the absolute value function comes back. The predictions told us that the models agreed. To combine them, we needed to know **which part of one corresponded to which part of the other**.
 
-The PDF numbers include the cover. Select a title in [workshop.html](workshop.html) if your viewer strips links. Lab numbers 1–6 match page 38. Page 39 gives solutions.
+That distinction is the starting point of this book.
 
-| Pages | Experiment | Notebook | Proof to read |
-| --- | --- | --- | --- |
-| 3–8 | [1 · Transform a process](workshop.html#lab1) | [01 · Processes](notebooks/01_Processes.ipynb) | Lean `preservesId`, `chain` |
-| 9–12 | [2 · Count the fibers](workshop.html#lab2) | [01 · Processes](notebooks/01_Processes.ipynb) | Lean `noSection`, `rightZero`, `castIndex` |
-| 13–20, 31 | [3 · Compare two routes](workshop.html#lab3) | [03 · Loops](notebooks/03_Loops.ipynb) | Lean `triangleFails`, Agda `distinct` |
-| 21–24 | [7 · Merge two models](workshop.html#lab7) | [02 · Alignment](notebooks/02_Alignment.ipynb) | Agda `pointed`, Lean `noSingleWinner`, `winnersMove` |
-| 25–32 | [4 · Measure a loop](workshop.html#lab4) | [03 · Loops](notebooks/03_Loops.ipynb) | Agda `liftTurn`, `noSection`, `square` |
-| 33–35 | [5 · Break a sorter](workshop.html#lab5) | [04 · Completion](notebooks/04_Completion.ipynb) | Lean `passesWeak`, `failsLength` |
-| 36–37 | [6 · Find a completion](workshop.html#lab6) | [04 · Completion](notebooks/04_Completion.ipynb) | Lean `differentRescues` |
+## From processes to paths
 
-Read the [proof walkthrough](PROOFS.md) alongside [Lean](lean/Workshop.lean) and [Cubical Agda](cubical/Paths.agda). For a group, use the [60-minute workshop](WORKSHOP.md). [Detours.pdf](Detours.pdf) gives six optional illustrated essays on rules, categories, interactions, alternatives, induction and quantifier order.
+What does a type tell you about a process? What can you do with a proof that two processes agree? And if there are several ways to identify two things, can the choice change what happens next?
 
-The full repository includes `Type_Theory_in_the_Age_of_AI_2e.pdf` and the editable source in `book/`. The smaller Workshop.zip attached to the PDF contains the teaching materials, proof sources, notebooks and tests. Only the full download includes the main PDF, typesetting files and Git history.
+The first chapters build small machines out of terms. You can feed one machine to another, ask for an output whose type depends on the input, or use a proof to move a value where it is needed.
 
-## Work in Python
+On page 13 the picture changes. In **homotopy type theory (HoTT)** a type can be read as a space, its terms as points and an identification as a path. Carry a bit around a loop and it can come back flipped. Now try to choose one bit consistently everywhere. The obstruction you meet on page 25 is closely related to the problem of asking an AI system to single out one of two perfectly interchangeable units.
 
-Use Python 3.10 or later. Run commands in the top folder with the standard library. On Windows you can replace `python3` with `py -3`.
+## Why this matters for AI
+
+Ask an AI assistant for a program that sorts a list. If you require only that the result be in nondecreasing order, the assistant can return an empty list every time and prove it has met the specification. Page 34 shows what to ask for instead. The type you choose determines which mistakes a checker can catch.
+
+The last example turns to collaboration. Three agents make commitments. Every pair can be extended to a valid answer. Can all three be kept? On pages 36–37 the familiar instruction “merge their work” becomes a precise mathematical question.
+
+**Who this is for.** Readers who know basic logic and a little category theory. No topology, machine learning or proof assistant experience is assumed. You can read the whole book without installing anything.
+
+## Try one idea in five minutes
+
+1. Read **pages 22–24**. Predict the result of averaging the weights at input 3.
+2. [Open the notebook in Google Colab](https://colab.research.google.com/github/Mircus/Type-Theory-in-the-Age-of-AI/blob/main/notebooks/02_Alignment.ipynb) and choose **Runtime → Run all**. Compare the two curves at a mixing weight of 0.5.
+3. Make the two hidden units tie. If you exchange their names, which unit should the explanation highlight? Compare “first wins” with “return all winners”.
+
+**Prefer to work offline?** [Download the ZIP](https://github.com/Mircus/Type-Theory-in-the-Age-of-AI/archive/refs/heads/main.zip), extract it and open `workshop.html` in your browser. Select **07 · Merge two models**. At a 50% mix, switch from **Use slot numbers** to **Align by swapping**. All seven experiments run locally.
+
+## Read, experiment, check
+
+The six numbered labs follow the questions on page 38. Page 39 gives short answers. The seventh experiment revisits the neural networks. Each notebook includes saved results and runs independently.
+
+| Book pages | Question | Offline lab | Notebook | Run |
+| --- | --- | --- | --- | --- |
+| 3–12 | When does a process preserve a law? What happens when a choice is missing? | 01–02 | [Processes](notebooks/01_Processes.ipynb) | [Colab](https://colab.research.google.com/github/Mircus/Type-Theory-in-the-Age-of-AI/blob/main/notebooks/01_Processes.ipynb) |
+| 13–21, 25–32 | Can two paths with the same endpoints carry a bit to different answers? | 03–04 | [Loops](notebooks/03_Loops.ipynb) | [Colab](https://colab.research.google.com/github/Mircus/Type-Theory-in-the-Age-of-AI/blob/main/notebooks/03_Loops.ipynb) |
+| 22–24 | Which explanations survive a change of names? | 07 | [Alignment](notebooks/02_Alignment.ipynb) | [Colab](https://colab.research.google.com/github/Mircus/Type-Theory-in-the-Age-of-AI/blob/main/notebooks/02_Alignment.ipynb) |
+| 33–37 | Can a checked program lose data? Can three local successes conflict? | 05–06 | [Completion](notebooks/04_Completion.ipynb) | [Colab](https://colab.research.google.com/github/Mircus/Type-Theory-in-the-Age-of-AI/blob/main/notebooks/04_Completion.ipynb) |
+
+### Follow a proof
+
+- **[Lean 4](lean/Workshop.lean)** · Find `noSingleWinner` and `winnersMove`. The first proof rules out a single winner that respects a swap at a tie. The second checks why returning the set of winners works.
+- **[Cubical Agda](cubical/Paths.agda)** · Follow `swap`, `liftTurn` and `noSection` from a path between types to a family over the circle with no consistent global choice.
+- **[Proof walkthrough](PROOFS.md)** · Break a proof on purpose and see where the checker objects. Includes the compiler versions and setup instructions. The full calculation of the circle’s loop space on page 28 remains a proof sketch.
+
+### Write a term or teach a session
+
+[Python exercises](python/exercises.py) come with a [small type checker](python/checker.py) and [separate solutions](python/solutions.py). From the repository root, use Python 3.10 or later. On Windows, `py -3` also works.
 
 ```sh
-python3 -m python.examples
-python3 -m python.checker
-python3 check.py
+python -m python.examples
+python -m python.checker
+python check.py
 ```
 
-The first command runs six demonstrations. The second checks two lambda terms and rejects an invalid application. The last runs the reference suite, including tests of the checker.
+The last command tests the reference answers. To work through the exercises, implement the first function and run `python check.py 1`. Use `python check.py all` once you have finished all six.
 
-To practice, edit [python/exercises.py](python/exercises.py). Fill in one function at a time and run its check. An unfinished function deliberately raises a hint.
+For a group, the [one-hour workshop guide](WORKSHOP.md) includes paired predictions, counterexamples and an optional half hour on paths and coherent choices.
 
-```sh
-python3 check.py 1
-python3 check.py all
-```
+## Contribute
 
-Change 1 to any lab number. The second command tests your six implementations together. [Reference implementations](python/solutions.py) are kept separate. If Node.js is installed, `node tests/workshop.cjs` checks the workshop logic and handlers with a simulated DOM.
+A useful contribution can be as small as a three-element list that breaks a proposed theorem.
 
-## What the experiments establish
+- **Found an error?** [Open an issue](https://github.com/Mircus/Type-Theory-in-the-Age-of-AI/issues/new) with the page or lab, the claim and a correction or counterexample.
+- **Adding an experiment?** Connect it to a page, ask the reader to predict something and include a reproducible check. Say exactly what the experiment establishes.
+- **Submitting a pull request?** Keep it focused, run the relevant checks and report their results. Leave the published PDF and cover unchanged. Book corrections go through issues.
 
-The Python checker implements variables, annotated abstraction and application for the simply typed lambda calculus. It checks the composition proof on page 8 and the process transformer on page 38. It does not implement the dependent type theory or HoTT in the later chapters.
-
-The bit and integer experiments calculate consequences of mathematical models developed in the booklet. Testing a finite collection of words cannot prove univalence or the circle theorem. The search for a broken sorter is exhaustive over binary lists through length three. The shortest-length argument for arbitrary ordered alphabets is on page 39.
-
-## Reproduce the checks
-
-Run these optional tests from the top folder. Use a Python virtual environment with `nbformat`, `ipython`, `matplotlib` and `playwright` installed. Install Playwright's Chromium once with `python3 -m playwright install chromium` or set `CHROMIUM` to a local browser executable.
-
-```sh
-python3 tests/run_notebooks.py
-python3 tests/browser.py
-```
-
-The notebook test validates each file and runs all cells with their default inputs. The browser test runs all seven experiments offline at 390 and 1280 pixels. See [PROOFS.md](PROOFS.md) for the separate compiler checks.
-
-## Local history
-
-The full download includes a hidden .git directory, branch main and tags v1.0 and v2.0. No remote is configured. Try `git diff --stat v1.0 v2.0` to inspect the changes and `git switch -c my-workshop` to keep your own experiments separate.
+See [Contributing](CONTRIBUTING.md) for the submission checklist, test commands and an example of a useful report.
