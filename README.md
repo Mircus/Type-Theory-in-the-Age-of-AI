@@ -1,7 +1,7 @@
 # Type Theory in the Age of AI
 
 <p align="center">
-  <a href="Type_Theory_in_the_Age_of_AI_2e.pdf"><img src="assets/cover.jpg" width="224" alt="Cover of Type Theory in the Age of AI, second edition. A figure climbs a staircase that loops through a twisted ribbon."></a>
+  <a href="Type_Theory_in_the_Age_of_AI_2e.pdf"><img src="assets/cover.jpg" width="600" alt="Cover of Type Theory in the Age of AI, second edition. A figure climbs a staircase that loops through a twisted ribbon."></a>
 </p>
 
 <p align="center"><strong>Math for the Impatient</strong> · Second edition · 40 illustrated pages</p>
