@@ -53,7 +53,7 @@
 \newenvironment{fig}[2][fog]{\par\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line cap=round,line join=round]
 \fill[#1] (0,0) rectangle (12.48,#2);
 }{\end{tikzpicture}\par}
-\newcommand\entry[3]{\par\vspace{3pt}\go{#1}{\makebox[34pt][l]{\caps\small #1}{\sffamily\bfseries\large #2}}\par\vspace{-5pt}\hspace{34pt}\parbox[t]{.885\linewidth}{#3}\par}
+\newcommand\entry[3]{\par\vspace{0pt}\go{#1}{\makebox[34pt][l]{\caps\small #1}{\sffamily\bfseries\large #2}}\par\vspace{-5pt}\hspace{34pt}\parbox[t]{.885\linewidth}{\raggedright #3}\par}
 \begin{document}
 \pagecolor{paper}
 \begin{tikzpicture}[remember picture,overlay]
@@ -63,21 +63,23 @@
 \node[anchor=west,text=paper,font=\sffamily\bfseries\fontsize{48}{50}\selectfont] at (32,90){Type Theory};
 \node[anchor=west,text=paper,font=\sffamily\fontsize{39}{41}\selectfont] at (33,138){in the Age of AI};
 \node[anchor=west,text=sky,font=\itshape\fontsize{16}{18}\selectfont] at (35,183){Processes, paths and the meaning of equality};
+\node[anchor=west,text=gold,font=\caps\fontsize{8.5}{10}\selectfont] at (36,630){SECOND EDITION\quad / \quad WITH COMPUTATIONAL WORKSHOPS};
 \end{scope}
 \end{tikzpicture}
-\begin{pg}{Where to begin}
-Suppose two programs return the same answer on every input. Can you replace one by the other? Suppose two proofs establish the same theorem. Can a third construction tell which one you used? We will get different answers by changing what the mathematics lets us observe.
+\begin{pg}{Which answer did you mean?}
+Two neural networks agree on every input. Average their weights and the new network answers zero to every question. The arithmetic fits on a napkin. Understanding what we threw away in the averaging takes us into homotopy type theory.
 
-\entry{3}{I\quad A term at work}{Judgments, computation, higher-order functions, effects and the difference between a function and an interaction.}
-\entry{11}{II\quad Evidence and dependence}{Build proofs, make illegal indices impossible and find the hidden cost of changing a definition.}
-\entry{19}{III\quad When equality has a shape}{Path induction, transport, equivalence, univalence and a loop that flips a bit.}
-\entry{26}{IV\quad Measuring a loop}{A circle, its integer counter, levels of equality, coherent comparisons and a glimpse of cubical methods.}
-\entry{33}{V\quad What can a machine certify?}{Proof search, bad specifications, a symmetry obstruction and a small problem about extending partial work.}
-\entry{38}{Workshop}{Open \texttt{workshop.html} in the Git repository \mbox{\sffamily\bfseries Type-Theory-in-the-Age-of-AI} for six interactive labs.}
+\entry{3}{I\quad Terms at work}{What a type promises, what a process does, and how an observer can tell two programs apart.}
+\entry{8}{II\quad Evidence and dependence}{Proofs that compute, types that vary and a little trouble with zero. Notebook 01 and Lean.}
+\entry{13}{III\quad When equality has a shape}{Identity, path induction, homotopy, transport and univalence. Try the bit test in Cubical Agda.}
+\entry{20}{IV\quad What survives a change of names?}{A path between paths, a marked object, two networks and an impossible highlight. Notebook 02.}
+\entry{26}{V\quad Measuring a loop}{A twisted family, winding numbers, higher coherence and a square you can fill. Notebook 03.}
+\entry{33}{VI\quad What can a machine certify?}{Model proposals, bad specifications and evidence for a common continuation. Notebook 04.}
+\entry{38}{Workshop}{Six challenges, solutions and a short reading guide.}
 
-\fin{A short route}{Read pp.\ 3, 6, 14--15, 19--20, 22--27 and 33--35. Basic logic and the idea of a category suffice. For the offline labs, see p.~\go{38}{38}.}
+\fin{The companion repository}{In \mbox{\textbf{Type-Theory-in-the-Age-of-AI}} open \texttt{workshop.html}. For Google Colab, upload any file in \texttt{notebooks/}. Page~\go{38}{38} explains how to get the files from this PDF.}
 \end{pg}
-\partx{I\quad / \quad A TERM AT WORK}
+\partx{I\quad / \quad TERMS AT WORK}
 \begin{pg}{The two machines}
 \vspace{6pt}\plate{1026}{0}
 A buyer orders a device of type $\B\to\B$. Here $\B$ has precisely two possible values, $0$ and $1$. The first machine copies its input. The second flips the bit twice. The buyer had budgeted for one flip per bit. Has either supplier broken the contract?
@@ -86,9 +88,9 @@ A buyer orders a device of type $\B\to\B$. Here $\B$ has precisely two possible 
 
 Both meet the written requirement. So does a machine that always returns zero. If the buyer meant to demand a single inversion of the input, the contract needs a law such as $f(0)=1$ and $f(1)=0$. If the buyer meant to limit the number of operations, even those laws miss the point.
 
-The two displayed expressions differ as instructions. As functions on bits they agree. In a model that counts flips, their costs are zero and two. We can do mathematics with any of these observations once we say which object we are comparing.
+The two displayed expressions differ as instructions. As functions on bits they agree. In notebook 01, the flip counts are zero and two. We can do mathematics with any of these observations once we say which object we are comparing.
 
-\fin{Keep the machines nearby}{On p.\ 25 a single flip will play an unexpected role. It will distinguish two proofs that a type equals itself.}
+\fin{Keep the machines nearby}{On p.~19 a single flip will play an unexpected role. It will distinguish two proofs that a type equals itself.}
 \end{pg}
 \begin{pg}{What the colon says}
 Type theory comes in several versions. We start with the rules of Martin-Löf’s intensional type theory. A basic judgment says that an expression has a certain type under stated assumptions.
@@ -109,31 +111,6 @@ In the theory used here, $t:A$ belongs to the language in which we state the rul
 
 \fin{A useful reading}{A term gives a construction in the stated circumstances. The type determines which uses of the construction the rules allow.}
 \end{pg}
-\begin{pg}{How to read a new type}
-Imagine that someone introduces a mysterious type $A\times B$. Four questions will tell you most of what you need to know.
-
-\begin{fig}[ink]{3.7}
-\node[paper] at (1.15,2.74){$a:A$};\node[paper] at (1.15,.96){$b:B$};
-\draw[->,sky,thick](1.9,2.74)--(3.6,1.9);\draw[->,gold,thick](1.9,.96)--(3.6,1.8);
-\node[draw=sky,text=paper,minimum width=2.9cm,minimum height=1cm] at (5.15,1.85){$(a,b):A\times B$};
-\draw[->,sky,thick](6.65,1.9)--node[above,sky]{$\pi_1$}(10.1,2.8);
-\draw[->,gold,thick](6.65,1.8)--node[below,gold]{$\pi_2$}(10.1,.9);
-\node[sky] at (10.95,2.8){$a:A$};\node[gold] at (10.95,.9){$b:B$};
-\end{fig}
-
-\lab{Formation}When does the expression make sense? Given types $A$ and $B$, form their product $A\times B$.
-
-\lab{Introduction}How do I make one? Supply $a:A$ and $b:B$ and pair them. Both pieces are needed.
-
-\lab{Elimination}What can a client do with $z:A\times B$? Ask for the first component $\pi_1(z):A$ or the second $\pi_2(z):B$. More generally, use both to compute an answer.
-
-\lab{Computation}How does a projection act on a freshly built pair? The projections immediately recover the inputs.
-\eq{\pi_1(a,b)\equiv a\qquad\pi_2(a,b)\equiv b}
-
-The symbol $\equiv$ means equality by the theory’s rules of conversion. Here it records a calculation we can perform even while $a$ and $b$ remain variables.
-
-\fin{A fifth question}{Does taking something apart and putting it back recover the original? For pairs, $(\pi_1 z,\pi_2 z)=z$. Depending on the rules, this can be a conversion or a theorem.}
-\end{pg}
 \begin{pg}{A process with a socket}
 An expression $t$ with a free variable $x:A$ is a computation with a socket. Lambda abstraction turns the socket into an explicit input. If $t:B$ under that assumption and $B$ is independent of $x$, then $\lambda x.t:A\to B$.
 
@@ -146,7 +123,7 @@ An expression $t$ with a free variable $x:A$ is a computation with a socket. Lam
 \node[sea] at (6.2,.72){$\lambda x.\ x+x$};
 \end{fig}
 
-Application plugs in an argument. The basic calculation is called $\beta$-reduction.
+Application plugs in an argument. Write $\equiv$ for equality by computation. Here is a $\beta$-reduction followed by addition.
 \eq{(\lambda x.\,x+x)\,3\ \longrightarrow\ 3+3\ \longrightarrow\ 6}
 
 More generally $(\lambda x.t)\,a\equiv t[a/x]$. Replace the free occurrences of $x$ by $a$, renaming bound variables if necessary. The little precaution carries real mathematical weight.
@@ -166,7 +143,7 @@ There is no need to leave the theory to operate on processes. Fix $A$ and define
 \foreach \x/\y in {1.8/3.6,5/7.5,8.9/10.6}{\draw[->,paper,thick](\x,1.25)--(\y,1.25);}
 \node[paper] at (1.2,1.25){$x$};\node[paper] at (11.4,1.25){$f(f(x))$};
 \end{fig}
-Supply $\flip$ first. The result is a process still waiting for a bit. Supply $0$ next. The two applications reduce to $\flip(1)$ and then to $0$. We have reconstructed the second machine from p.\ 3.
+Supply $\flip$ first. The result is a process still waiting for a bit. Supply $0$ next. The two applications reduce to $\flip(1)$ and then to $0$. We have reconstructed the second machine from p.~3.
 
 \subt{Can we apply twice to itself?}
 The two occurrences need different types. Write $E=A\to A$. Then $\mathsf{twice}_E$ expects an $E\to E$, exactly what $\mathsf{twice}_A$ is. Consequently
@@ -175,29 +152,8 @@ The outer operation duplicates the operation of doubling. This works because we 
 
 \fin{Try the substitution}{Use successor for $f$ and $3$ for $x$. The answer is $7$. In \trylab{1}build a transformer that puts a different function on each side of its input.}
 \end{pg}
-\begin{pg}{Where the category went}
-A context with one input $x:A$ and a term $t:B$ suggests an arrow $A\to B$. With several independent inputs, use their product. Substituting one term into another becomes composition. A variable, left alone, acts as the identity.
-
-\begin{fig}{3.65}
-\node at (1.4,2.68){$C\times A$};\draw[a](2.35,2.68)--node[above]{$h$}(5.04,2.68);\node at (5.5,2.68){$B$};
-\node at (1.4,1.04){$C$};\draw[a](2.35,1.04)--node[above]{$\widehat h$}(5.04,1.04);\node at (5.5,1.04){$B^A$};
-\draw[sea!45](6.45,.5)--(6.45,3.15);
-\node at (9.32,2.68){$h(c,a)$};\node at (9.32,1.04){$\widehat h(c)=\lambda a.\,h(c,a)$};
-\end{fig}
-\captn{The same instruction accepts two values together or accepts one and returns a function waiting for the other.}
-
-In a cartesian closed category, the exponential $B^A$ is the object of maps from $A$ to $B$. The correspondence above is currying. To go back, use evaluation, the arrow that takes a pair $(g,a)$ to $g(a)$. The $\beta$-rule says that evaluation after currying does the expected thing.
-
-\subt{One worthwhile distinction}
-A closed term of function type gives a point $1\to B^A$, corresponding to an arrow $A\to B$. The first view makes a function available as data. The second lets us compose it. An arbitrary model can contain arrows that no expression in our language defines.
-
-Currying the two-input term $x+y$ gives $x\mapsto(y\mapsto x+y)$. At $x=3$ the intermediate result is the operation of adding three. That intermediate object is what the exponential represents.
-
-\fin{Later complication}{If the second input type varies with the first, a plain product loses the dependency. Page 15 replaces it with a family of fibers.}
-\end{pg}
-
 \begin{pg}{Where did the work go?}
-A pure map remembers its output. To remember work, let the output include a natural number. Count each use of a primitive flip as one unit and choose a rule for combining costs.
+A pure map remembers its output. A pair $(b,n):B\times\N$ can also record the work. Count each use of a primitive flip as one unit and choose a rule for combining costs.
 \eq{f:A\to B\times\N\qquad g:B\to C\times\N}
 
 \begin{fig}{3.55}
@@ -211,33 +167,12 @@ A pure map remembers its output. To remember work, let the output include a natu
 
 If $f(a)=(b,m)$ and $g(b)=(c,n)$, define their cost-aware composite at $a$ to be $(c,m+n)$. The identity costs zero. Associativity follows from associativity of addition. This is the writer construction, with natural numbers as the log.
 
-The machines on p.\ 3 now give $(x,0)$ and $(x,2)$. Projecting away cost makes them agree again. The projection is a precise mathematical account of forgetting.
+The machines on p.~3 now give $(x,0)$ and $(x,2)$. Projecting away cost makes them agree again. The projection is a precise mathematical account of forgetting.
 
 \subt{Can the machine lie?}
 Of course. A program could simply return zero in its cost field. To rule that out, derive the counter from an instrumented evaluator or prove that the reported number agrees with a specified cost semantics.
 
 \fin{Changing the observation}{A type can make room for evidence. It takes a further condition to connect that evidence to the event you care about.}
-\end{pg}
-\begin{pg}{An interaction has a future}
-Consider a door controlled by messages. It accepts a key. On failure it stays locked. On success it accepts an open request and only then exposes a close command. Flatten the conversation to a function from keys to bits and the order of these events disappears.
-
-\begin{fig}[ink]{4}
-\foreach \x/\t in {1.78/Locked,6.26/Ready,10.75/Open}{\node[draw=sky,minimum width=2cm,minimum height=.85cm,text=paper] at (\x,1.94){\t};}
-\draw[->,gold,thick](2.8,1.94)--node[above]{valid key}(5.24,1.94);
-\draw[->,gold,thick](7.28,1.94)--node[above]{open}(9.73,1.94);
-\draw[->,sky,thick](10.75,1.49)..controls(10.75,.22)and(1.78,.22)..node[above]{close}(1.78,1.49);
-\draw[->,sky,thick](1.16,2.4)..controls(.51,3.6)and(3.03,3.6)..(2.38,2.4);
-\node[sky] at (4.25,3.28){invalid key};
-\end{fig}
-
-One description gives each state $s$ a type $C(s)$ of available commands. Each command $c:C(s)$ has a type $R(s,c)$ of possible replies. A function $\mathsf{next}(s,c,r)$ computes the state after reply $r$.
-
-A controller must choose a permitted command, then be ready to continue for \emph{each} possible reply. Even a two-step strategy has more structure than a list of commands. Its second choice depends on what comes back.
-
-\subt{Where the analogy breaks}
-A physical door can jam. A client can reuse a stale handle. The protocol above models neither event. To control reuse one can add linear typing rules that track consumption, or let a runtime enforce the current state.
-
-\fin{Processes come in several kinds}{A function, a state transition and an ongoing dialogue require different descriptions. Ordinary function types give us a language for building such descriptions.}
 \end{pg}
 \partx{II\quad / \quad EVIDENCE AND DEPENDENCE}
 \begin{pg}{A proof you can run}
@@ -253,51 +188,11 @@ You know that $A$ implies $B$ and $B$ implies $C$. Prove that $A$ implies $C$. T
 
 Working backwards helps. The conclusion asks for an $A\to C$, so assume $a:A$. Your only supplied producer of $C$ is $g$. It wants a $B$. Supply $f(a)$. Discharge the three assumptions with three lambdas. Read forwards and the very same expression is a program.
 
-This correspondence between proof rules and term constructors goes by the name Curry--Howard. Applying a proof of an implication to its premise is modus ponens. Computing with an introduced implication removes a detour from the proof.
+This is Curry--Howard. An implication acts as a function, a conjunction as a pair. From a pair $(a,b):A\times B$, projections $\pi_1$ and $\pi_2$ recover the two components.
 
-Read the term once more with $A,B,C$ interpreted as ordinary data types. Nothing in the derivation changes. The same three lambdas compose two data transformations.
+The unit type $\mathbf 1$ has a canonical term $*$. The empty type $\mathbf 0$ has no constructor. So a refutation of $A$ is a way to turn any purported $a:A$ into an impossibility, a function $A\to\mathbf 0$.
 
-\fin{Which logic?}{The reading is constructive. It supplies no general operation deciding every proposition. One can add classical principles, then ask separately what computation the resulting proof supports.}
-\end{pg}
-\begin{pg}{A choice leaves a trace}
-A pair carries both components. A sum $A+B$ carries a choice of side together with a value on that side. The tag survives even when $A$ and $B$ happen to be the same type.
-
-\begin{fig}[sand]{3.8}
-\node[boxx] at (1.7,1.9){$z:A+B$};
-\draw[a](2.8,1.98)--(4.92,2.94);\draw[b](2.8,1.82)--(4.92,.86);
-\node[sea] at (6.18,2.94){$\mathsf{inl}(a)$};\node[fire] at (6.18,.86){$\mathsf{inr}(b)$};
-\draw[a](7.45,2.94)--node[above]{$f$}(9.9,2.06);\draw[b](7.45,.86)--node[below]{$g$}(9.9,1.74);
-\node[boxx] at (10.94,1.9){$C$};
-\end{fig}
-
-A consumer of $A+B$ must handle either possibility. Provide $f:A\to C$ and $g:B\to C$. Case analysis then computes by inspecting the tag.
-\eq{\mathsf{case}(\mathsf{inr}(b),f,g)\equiv g(b)}
-
-\subt{Zero, one and two}
-The empty type $\mathbf 0$ has no constructors. To define a map $\mathbf 0\to C$ there are no cases to fill. This is the computational reading of explosion. Negation $\neg A$ means $A\to\mathbf 0$.
-
-The unit type $\mathbf 1$ has one canonical inhabitant $*$. The sum $\mathbf 1+\mathbf 1$ has two, distinguished by their tags. This gives our bits. If each side merely says “true,” the tagged sum still remembers \emph{how} we got there.
-
-\fin{A logical subtlety}{If disjunction is meant to record truth alone, erase the choice with propositional truncation (p.\ 30). A raw sum is useful precisely when the next step needs to inspect the choice.}
-\end{pg}
-\begin{pg}{Why induction computes}
-To give the natural numbers, introduce $0:\N$ and the successor constructor $s:\N\to\N$. Their elimination rule tells us how to make use of an arbitrary numeral. It also explains why induction works.
-
-\begin{fig}{3.25}
-\foreach \x/\k/\t in {1.3/0/0,4.55/1/{s(0)},7.8/2/{s(s(0))},11.05/3/{s(s(s(0)))}}{
-\node[sea] at (\x,2.48){$P(\k)$};\node at (\x,.62){$\t$};\draw[slate!60,densely dotted](\x,1.04)--(\x,2.04);}
-\foreach \x in {1.3,4.55,7.8}{\draw[a](\x+.7,2.48)--(\x+2.53,2.48);\draw[b](\x+.94,.62)--(\x+2.2,.62);}
-\end{fig}
-\captn{A step along the lower row adds a successor. A step above it transforms the evidence already built into evidence for the new index.}
-
-Suppose $P(n)$ is a type depending on $n$. Supply a starting term $z:P(0)$ and a step $d$ taking $n$ and $u:P(n)$ to $d(n,u):P(s(n))$. Induction constructs $h(n):P(n)$ with rules
-\eq{h(0)\equiv z\qquad h(s(n))\equiv d(n,h(n)).}
-
-For a constant family $P(n)=\N$, start at $1$ and double the previous result. Then $h(3)$ computes to $8$. For a family of propositions, the same two clauses build a proof for every $n$. The recursive call is licensed by the smaller input.
-
-For a concrete use of the step, $h(2)$ unfolds to $d(1,d(0,z))$. The first argument to $d$ says which stage we have reached. Its second argument carries the work already done.
-
-\fin{Why constructors alone fall short}{A structure could contain zero, successors and an isolated extra point. The elimination rule would force us to produce evidence at that point using only the two clauses. It rules out such junk.}
+\fin{Run it}{In \texttt{lean/Workshop.lean} look for \texttt{chain}. The same term with ordinary data types composes two processes. For the categorical reading, see essay 2 in \texttt{Detours.pdf}.}
 \end{pg}
 \begin{pg}[22]{The input changes the question}
 A conventional lookup function takes a list and a natural number. What should it return on an empty list? A default element presupposes that one exists. Returning an optional value makes every caller inspect a failure case.
@@ -340,32 +235,12 @@ Let $B(x)$ vary over $x:A$. Picture a different collection of possible answers s
 
 If all fibers are the same $B$, these become $A\times B$ and $A\to B$. If a fiber is empty, the sum may still have inhabitants elsewhere. A section cannot skip the empty fiber.
 
-The full type of lookup on p.\ 14 starts with a dependent product over $n:\N$. One term gives a lookup procedure for every length, including zero.
+The full type of lookup on p.~9 starts with a dependent product over $n:\N$. One term gives a lookup procedure for every length, including zero.
 
 \fin{Count the picture}{The four fibers have sizes $2,3,2,3$. The sum has ten elements. There are $2\cdot3\cdot2\cdot3=36$ sections of this discrete family. In \trylab{2}empty just one fiber.}
 \end{pg}
-\begin{pg}{Who gets to move first?}
-A player announces a bit $x$. A second player wins by returning the opposite bit $y$. Compare the types of two winning strategies, where $y\ne x$ abbreviates $(y=x)\to\mathbf 0$.
-\eq{L=\prod_{x:\B}\sum_{y:\B}(y\ne x)\qquad R=\sum_{y:\B}\prod_{x:\B}(y\ne x)}
-
-\begin{fig}{3.8}
-\foreach \x/\t in {3.12/{Respond after seeing $x$},9.36/{Commit to $y=1$}}{\node[tag] at(\x,3.28){\t};}
-\foreach \x in {1.52,7.76}{\foreach \i/\y in {0/2.22,1/.81}{\node at(\x,\y){$x=\i$};\node at(\x+3.2,\y){$y=\i$};}}
-\draw[a](2.24,2.22)--(4.02,.81);\draw[a](2.24,.81)--(4.02,2.22);
-\draw[a](8.48,2.22)--(10.26,.81);\draw[b](8.48,.81)--(10.26,.81);\node[fire,below]at(9.38,.84){loss};
-\draw[sea!40](6.24,.45)--(6.24,3.35);
-\end{fig}
-
-For $L$, give the function that returns the pair consisting of $\flip(x)$ and a proof that it differs from $x$. That proof has two cases, each reducing to the fact that the bit constructors are distinct.
-
-For $R$, suppose a winning pair $(y,h)$ existed. Choose $x=y$. Then $h(y)$ claims that $y$ differs from itself. Apply this claim to reflexivity to obtain an inhabitant of the empty type. This constructs a proof of $\neg R$.
-
-Notice what information is available when $y$ is chosen. In $L$ the context already contains $x$. In $R$ the first component must be built before $x$ enters the context. Moving a quantifier changes which programs can be written.
-
-\fin{One legitimate rearrangement}{From $s:\prod_x\sum_y P(x,y)$, define $f(x)=\pi_1(s(x))$. The second projections prove $P(x,f(x))$ for every $x$. This extracts a strategy because the given pairs already contain witnesses.}
-\end{pg}
 \begin{pg}[22]{One zero is harder than the other}
-Define addition by inspecting its \emph{first} argument. Write $s$ for successor as before.
+Define addition by inspecting its \emph{first} argument. Write $s$ for successor and $\equiv$ for equality by conversion.
 \eq{0+n\equiv n\qquad s(m)+n\equiv s(m+n)}
 Now compute $0+x$ and $x+0$. The first reduces to $x$. The second stalls. A variable has no visible constructor. Even a very patient evaluator will find no applicable clause.
 
@@ -376,11 +251,11 @@ Now compute $0+x$ and $x+0$. The first reduces to $x$. The second stalls. A vari
 \end{fig}
 
 \subt{A proof of the stalled equation}
-Let $P(m)$ mean $m+0=m$. At zero, both sides compute to $0$, so reflexivity suffices. Assume $p:m+0=m$. The successor case asks for
+Induction asks us for a starting proof at zero and a way of making the proof for the next number from the one in hand. Let $P(m)$ mean $m+0=m$. At zero, both sides compute to $0$, so reflexivity suffices. Assume $p:m+0=m$. The successor case asks for
 \eq{s(m)+0\equiv s(m+0)\ \overset{\,s(p)\,}{=}\ s(m).}
 Here $s(p)$ means applying successor to both sides of the equality $p$. We will call this operation $\ap_s(p)$. The induction principle now gives a term of $\prod_{m:\N}(m+0=m)$.
 
-\fin{Two meanings of “equal”}{Conversion is part of checking expressions. An identity type is a mathematical obligation with an inhabitant. Which side of the addition example needs proof changes if we change the recursion argument.}
+\fin{Two meanings of “equal”}{Conversion is part of checking expressions. An identity type is a mathematical obligation with an inhabitant. Notebook 01 lets you swap the argument that controls reduction. Compare \texttt{rightZero} in Lean.}
 \end{pg}
 \begin{pg}[22]{Why a correct program gets stuck}
 Append a vector of length $m$ to the front of one of length $n$. Recursing over the first vector gives the expected type.
@@ -393,14 +268,13 @@ With an empty first vector we can return the second vector directly, since $0+n\
 \node at(1.85,.8){$m$};\node at(5.6,.8){$n$};\node at(10.06,.8){$m+n$};
 \end{fig}
 
-Now append the empty vector \emph{on the right} of $v:\V(A,m)$. The result has type $\V(A,m+0)$. Your caller expects $\V(A,m)$. The theorem on p.\ 17 gives a path $p:m+0=m$. To move the result into the requested type, use transport.
+Now append the empty vector \emph{on the right} of $v:\V(A,m)$. The result has type $\V(A,m+0)$. Your caller expects $\V(A,m)$. The theorem on p.~11 gives an identity witness, or path, $p:m+0=m$. To move the result into the requested type, use transport.
 \eq{\tr_{k\mapsto\V(A,k)}(p,\mathsf{append}(v,[\,])):\V(A,m)}
 
 This fixes a mismatch of types. We still owe a separate proof if we claim that the transported vector equals $v$ element by element. For example, returning a reversal of $v$ would pass the same length check.
 
 \fin{A reason to care about equality}{We just used a proof as an input to a construction. The next question is unavoidable. Can the result depend on which proof we supplied?}
 \end{pg}
-
 \partx{III\quad / \quad WHEN EQUALITY HAS A SHAPE}
 \begin{pg}{The rule that moves evidence}
 For $x,y:A$, write $x=_A y$ for the identity type. An inhabitant $p:x=_A y$ witnesses an identification. We can always construct $\rf_x:x=_A x$. How do we do anything with a general $p$?
@@ -419,7 +293,7 @@ Fix $x$. Give a family $D(y,p)$ for every $y:A$ and $p:x=y$. A term $d:D(x,\rf_x
 
 \lab{A tempting mistake}Why can’t we use the same rule to prove that every loop at $x$ equals $\rf_x$? To even state $p=\rf_x$, we have already fixed the second endpoint to $x$. For variable $y$, the two sides have different types. Our proposed family fails to form.
 
-The principle that every loop equals reflexivity is called axiom K. We have not assumed it. On p.\ 25 we will build a case in which it fails.
+The principle that every loop equals reflexivity is called axiom K. We have not assumed it. On p.~19 we will build a case in which it fails.
 
 \fin{Geometric intuition}{A path with its far end free can be shortened back to its starting point. Tie both ends down and a hole may get in the way.}
 \end{pg}
@@ -450,7 +324,7 @@ Very little for bits and natural numbers. Their identity types are empty or cont
 \fin{No hidden clock}{Paths are reversible up to higher equality. A program consuming fuel or sending a message generally has no such inverse. Keep process arrows and identity paths separate.}
 \end{pg}
 \begin{pg}[22]{When are two functions equal?}
-Any function $f:A\to B$ takes paths to paths. For $p:x=y$ we obtain $\ap_f(p):f(x)=f(y)$ by path induction. On reflexivity, return reflexivity. This gives the step on p.\ 17.
+Any function $f:A\to B$ takes paths to paths. For $p:x=y$ we obtain $\ap_f(p):f(x)=f(y)$ by path induction. On reflexivity, return reflexivity. This gives the step on p.~11.
 
 \begin{fig}{3.75}
 \foreach \x/\t in {1.4/x,4.6/y,7.8/z,11/w}{
@@ -465,12 +339,12 @@ For two functions $f,g:A\to B$ write $f\sim g$ for the type $\prod_{x:A}(f(x)=g(
 \subt{Function extensionality}
 In HoTT the canonical map $(f=g)\to(f\sim g)$ is an equivalence. This principle follows from univalence. We can therefore turn a pointwise proof into a path of functions.
 
-For $u$ and $v$ on p.\ 3, case analysis on a bit gives $\rf_0$ in one case and $\rf_1$ in the other after computation. Function extensionality promotes the two cases to $u=v$.
+For $u$ and $v$ on p.~3, case analysis on a bit gives $\rf_0$ in one case and $\rf_1$ in the other after computation. Function extensionality promotes the two cases to $u=v$.
 
 \fin{A boundary on observation}{If a function on pure maps could recover their source length and distinguish $u$ from $v$, applying it to this path would give a contradiction. Source analysis needs syntax as input.}
 \end{pg}
 \begin{pg}{Carry something along a path}
-Given a family $B:A\to\U$ and a path $p:x=y$, an inhabitant of $B(x)$ can be moved into $B(y)$. Here $\U$ is a universe of types. We will return to it on p.\ 24.
+Given a family $B:A\to\U$ and a path $p:x=y$, an inhabitant of $B(x)$ can be moved into $B(y)$. Here $\U$ is a universe of types. We will return to it on p.~18.
 \eq{\tr_B(p):B(x)\longrightarrow B(y)}
 
 \begin{fig}[ink]{4.1}
@@ -486,11 +360,11 @@ Given a family $B:A\to\U$ and a path $p:x=y$, an inhabitant of $B(x)$ can be mov
 
 To derive transport, use path induction with $D(y,p)$ given by $B(x)\to B(y)$. When $p$ is reflexivity the identity function fits. Thus $\tr_B(\rf_x,b)\equiv b$.
 
-Write $p\cdot q$ for following $p$ and then $q$. Transport along the composite agrees with transporting twice.
+Write $p\cdot q$ for following $p$ and then $q$. For fixed $p:x=y$, path induction on $q:y=z$ defines the composite by $p\cdot\rf_y\equiv p$. Transport along the composite agrees with transporting twice.
 \eq{\tr_B(p\cdot q,b)=\tr_B(q,\tr_B(p,b))}
 Prove this by path induction on the two paths. After both reduce to reflexivity the equation reads $b=b$. Transport back along $p^{-1}$ therefore undoes the trip up to equality.
 
-\fin{Back to the vector}{Any two proofs of $m+0=m$ agree because $\N$ is a set (p.\ 29). The cast on p.\ 18 is independent of the proof. For a different base, a round trip can change the cargo.}
+\fin{Back to the vector}{Any two proofs of $m+0=m$ agree because $\N$ is a set (p.~29). The cast on p.~12 is independent of the proof. For a different base, a round trip can change the cargo.}
 \end{pg}
 \begin{pg}{What counts as an equivalence?}
 A map $f:A\to B$ is an equivalence if every target $b:B$ has a contractible fiber. This short definition earns its keep when equality has structure. Let us unpack both words.
@@ -525,7 +399,7 @@ A universe $\U$ is a type whose points are small types. We use a hierarchy $\U_0
 \lab{Now add the principle}Univalence says that this very map is an equivalence. Its inverse takes a specified equivalence $e:A\simeq B$ to a path $\ua(e):A=_{\U}B$. Following that path acts on elements as $e$ does.
 \eq{\tr_{X\mapsto X}(\ua(e),a)=e(a)}
 
-This equality is a theorem in the axiomatic presentation. A kernel need not reduce its left side by evaluation alone. Computational presentations give additional rules (p.\ 32).
+This equality is a theorem in the axiomatic presentation. A kernel need not reduce its left side by evaluation alone. Computational presentations give additional rules (p.~32).
 
 \fin{What survives the move?}{For groups we want a group isomorphism, since the multiplication matters. A bijection of underlying sets alone need not preserve it. The type of structures determines which comparisons count.}
 \end{pg}
@@ -552,10 +426,140 @@ Suppose $h:r=s$. Applying $T$ to $h$ produces a path $0=1$. Yet a family with va
 
 There is no contradiction with the distinctness of the bits. The loop is in the universe, one level above them. It identifies the \emph{type} with itself while permuting its elements.
 
-\fin{The punch line}{An identity proof can have an observable action. In \trylab{3}send a bit along two routes and compare both the answer and the number of swaps.}
+\fin{Try the proof}{\texttt{distinct} in \texttt{Paths.agda} checks this argument. In \trylab{3}send a bit along two routes and compare both the answer and the number of swaps.}
 \end{pg}
+\partx{IV\quad / \quad WHAT SURVIVES A CHANGE OF NAMES?}
+\begin{pg}{When a law becomes a path}
+Return by the road you took. The trip $p\cdot p^{-1}$ has the same endpoints as staying home. We can say considerably more. There is a deformation from the excursion to the constant trip.
+\eq{\mathsf{cancel}(p):p\cdot p^{-1}=\rf_x\qquad(p:x=y)}
 
-\partx{IV\quad / \quad MEASURING A LOOP}
+\begin{fig}[ink]{4.1}
+\foreach \j in {0,...,12}{
+\draw[sky!55!ink] (1.15,3.45-.23*\j)--({1.15+7.6*(1-\j/12)},3.45-.23*\j);}
+\foreach \j in {0,3,6,9}{
+\draw[gold,->,thick](1.15,3.51-.23*\j)--({1.15+7.6*(1-\j/12)},3.51-.23*\j);
+\draw[sky,->,thick]({1.15+7.6*(1-\j/12)},3.36-.23*\j)--(1.15,3.36-.23*\j);}
+\draw[paper,dashed](8.75,3.45)--(1.15,.69);
+\fill[gold](1.15,.69)circle(3pt);
+\node[paper]at(.64,3.45){$x$};\node[paper]at(9.18,3.45){$y$};
+\node[paper]at(9.55,2.19){turn back earlier};
+\node[paper]at(3.32,.61){constant trip};
+\end{fig}
+\captn{Read downwards. Each row is one round trip. Moving the turning point back towards $x$ gives a path between paths.}
+
+Here is the proof. Let the endpoint $y$ vary and use path induction. At reflexivity the inverse and the composite both reduce to reflexivity. Our proof is now reflexivity \emph{one level up}, at a path rather than at a point.
+
+There is a similar witness between $(p\cdot q)\cdot r$ and $p\cdot(q\cdot r)$. With four paths, two sequences of reassociations can give two witnesses. Their comparison lives one dimension higher again.
+
+\fin{The phrase “higher groupoid”}{Points play the role of objects, paths act as reversible arrows, and the laws come with witnesses that can themselves be compared. Ordinary program execution need not be reversible.}
+\end{pg}
+\begin{pg}{A label travels with its object}
+Two annotators submit a collection and a marked item in it. One calls the items $0,1$ and marks $0$. The other marks $1$. Are their submissions equal? We need to know whether the names are fixed or travel with the collection.
+
+\begin{fig}{3.8}
+\foreach \x/\s in {1.15/{names fixed},7.35/{names exchanged}}{
+\node[tag] at(\x+1.96,3.28){\s};
+\foreach \y/\n in {2.35/0,.95/1}{
+\node at(\x,\y){$\n$};\node at(\x+3.92,\y){$\n$};}
+\draw[fire,very thick](\x,2.35)circle(.32);
+\draw[fire,very thick](\x+3.92,.95)circle(.32);}
+\draw[a](1.62,2.35)--(4.6,2.35);\draw[a](1.62,.95)--(4.6,.95);
+\draw[a](7.82,2.35)--(10.8,.95);\draw[a](7.82,.95)--(10.8,2.35);
+\draw[slate!35](6.24,.36)--(6.24,3.44);
+\end{fig}
+
+For $u:B(x)$ and $v:B(y)$, equality of dependent pairs has a remarkable description.
+\eq{\big((x,u)=(y,v)\big)\ \simeq\ \sum_{p:x=y}\big(\tr_B(p,u)=v\big)}
+First identify the bases. Then compare the data in a common fiber. Projecting a path of pairs gives its base path. Conversely, path induction reduces the base path to reflexivity. The remaining equality $u=v$ then gives equality of pairs by applying $w\mapsto(x,w)$.
+
+For the family $B(X)=X$ over the universe, the swap path of p.~19 takes $0$ to $1$. So $(\B,0)$ and $(\B,1)$ are equal as pointed types. Inside the fixed bit type, $0=1$ remains impossible. See \texttt{pointed} in \texttt{Paths.agda}.
+
+\fin{A question for a reviewer}{If an annotation names a physical camera, which renamings are allowed? A comparison of numbered slots alone can silently move the mark to a different camera.}
+\end{pg}
+\begin{pg}[23]{Two networks, one function}
+Take a neural network with one real input, two hidden units, no biases and an output that adds the two activations. Each hidden unit keeps the positive part of its input, $\rho(t)=\max(0,t)$.
+\eq{F_{(a,b)}(x)=\rho(ax)+\rho(bx)}
+\begin{fig}[ink]{4.75}
+\foreach \x/\w/\v/\name in {0/1/{-1}/A,6.24/{-1}/1/B}{
+\begin{scope}[shift={(\x,0)}]
+\node[sky]at(3.12,4.24){network $\name$};
+\foreach \y/\weight in {3.21/\w,1.37/\v}{
+\draw[paper,->](1.07,2.29)--node[above,sloped]{$\weight$}(2.64,\y);
+\draw[sky,->](3.59,\y)--(5.04,2.29);
+\draw[gold,thick](3.12,\y)circle(.43);\node[gold]at(3.12,\y){$\rho$};}
+\node[paper]at(.73,2.29){$x$};\node[paper]at(5.39,2.29){$+$};
+\node[paper]at(3.12,.45){$x\mapsto |x|$};
+\end{scope}}
+\draw[sky!40!ink](6.24,.46)--(6.24,4.31);
+\end{fig}
+
+At $x=3$ the hidden activations are $(3,0)$ in network $A$ and $(0,3)$ in $B$. At $x=-3$ they exchange roles. Whichever sign $x$ has, the outputs agree. The proof for every $x$ is commutativity of addition.
+
+We now have three distinct facts. The parameter vectors differ. Their output functions agree. And we know exactly how to match the hidden units. That third fact carries information the second one omits.
+
+A request to inspect unit 1 of $A$ becomes a request to inspect unit 2 of $B$. If all we had saved were a list of identical predictions, how would we know where to look?
+
+\fin{Predict before running}{If two models give identical answers on every real number, what should their coordinatewise average do? Write down its output at $x=3$ before turning the page.}
+\end{pg}
+\begin{pg}[23]{The day the average went flat}
+The two weight vectors are $w=(1,-1)$ and $w'=(-1,1)$. Their midpoint is $(0,0)$. Every input now produces zero. Two perfect copies of the absolute-value function have averaged to a dead network.
+
+\begin{fig}{4.35}
+\foreach \x/\name in {2.14/{either model},6.24/{raw midpoint},10.34/{aligned midpoint}}{
+\draw[slate!55] (\x-1.65,1.02)--(\x+1.65,1.02) (\x,.8)--(\x,3.9);
+\node[tag]at(\x,.42){\name};}
+\foreach \x in {2.14,10.34}{\draw[sea,very thick](\x-1.53,3.5)--(\x,1.02)--(\x+1.53,3.5);}
+\draw[fire,very thick](4.71,1.02)--(7.77,1.02);
+\end{fig}
+\captn{The plots show output against input. Relabeling the second network before averaging restores the V. Try model studio 07 or notebook 02.}
+
+Use the matching from p.~22. Swapping the second vector first makes the midpoint $(1,-1)$. A witness of correspondence changes what we can construct.
+
+\subt{Where HoTT enters}
+For the mathematics of relabeling, model weights as a finite type $I$ of units and a function $w:I\to\mathbb R$. An identification of two such presentations amounts to an equivalence $e:I\simeq J$ with $w'(e(i))=w(i)$ for each $i$. This uses univalence, the pair rule and function extensionality. Here $e$ is the swap.
+
+\fin{Scope of the example}{The midpoint failure is elementary arithmetic. HoTT explains which data make an identification usable. It supplies no algorithm for discovering a good alignment between independently trained models.}
+\end{pg}
+\begin{pg}{A test for explanations}
+An AI system predicts a score and highlights the hidden unit that contributed most. Relabel its hidden units. What should happen to the score? What should happen to the highlight?
+
+The score should stay fixed. The highlight should follow its unit. For a permutation $\pi$ write the relabeled weights as $\pi w$. A score $S$ is invariant and a highlight $H$ is equivariant when
+\eq{S(\pi w)=S(w)\qquad H(\pi w)=\pi H(w).}
+
+\begin{fig}[sand]{3.75}
+\foreach \x/\t/\u in {1.97/{(3,0)}/{(0,3)},10.48/{\text{first}}/{\text{second}}}{
+\node at(\x,2.98){$\t$};\node at(\x,.72){$\u$};\draw[b](\x,2.53)--node[right]{swap}(\x,1.15);}
+\foreach \y in {.72,2.98}{\draw[a](3.29,\y)--node[above]{highlight}(9.07,\y);}
+\node[slate]at(6.24,1.85){same recorded unit};
+\end{fig}
+The two routes agree. Now try $(3,3)$. The input stays fixed under the swap. A rule returning a single index would need to choose an index fixed by the swap. Neither index qualifies. The familiar convention “first wins” breaks the law.
+
+In type theory this constraint appears when $H$ is a dependent function. For any path $p:x=y$, its values must satisfy $\tr_B(p,H(x))=H(y)$. Path induction proves it. A symmetry at $x$ therefore has to fix the answer.
+
+\fin{Repair the output type}{Return the set of all maximizers. At a tie both units are highlighted. The set survives the symmetry even though neither individual choice does. See \texttt{noSingleWinner} and \texttt{winnersMove} in Lean.}
+\end{pg}
+\begin{pg}{A local choice that cannot last}
+Imagine two possible labels above each point of a circular track. The track is assembled with a twist. After a complete turn, following either label brings you to the other one.
+
+\begin{fig}[ink]{4.8}
+\foreach \i in {0,...,38}{
+\draw[sky!25!ink] ({1.02+.274*\i},.97)--({1.02+.274*\i},3.83);}
+\draw[gold,very thick,mid] (1.02,3.68)..controls(5.2,3.68)and(7.26,1.12)..(11.43,1.12);
+\draw[sky,very thick,mid] (1.02,1.12)..controls(5.2,1.12)and(7.26,3.68)..(11.43,3.68);
+\foreach \x in {1.02,11.43}{
+\fill[paper](\x,3.68)circle(3pt);\fill[paper](\x,1.12)circle(3pt);
+\node[paper]at(\x,4.19){$0$};\node[paper]at(\x,.63){$1$};}
+\node[paper]at(6.24,.45){one circuit, cut open};
+\end{fig}
+\captn{Identify the two ends by matching equal numerals. The strands cross in projection only. You cannot jump from one to the other.}
+
+A family of types over this circle gives a particularly small test of global consistency. Every fiber has two elements. A section must choose one element at every point and respect transport. At the starting point it would have to solve
+\eq{\flip(b)=b.}
+The impossibility is the same one that ruined the single highlight on p.~24. Every short stretch allows a choice, but the round trip rules out a global one.
+
+\fin{Where to check the argument}{On the next page we construct the circle. In \texttt{cubical/Paths.agda}, \texttt{cover} builds this family and \texttt{noSection} turns any proposed section into a contradiction. Notebook 03 lets you change the twist.}
+\end{pg}
+\partx{V\quad / \quad MEASURING A LOOP}
 \begin{pg}{Make a circle from a rule}
 Ordinary inductive definitions introduce points. A higher inductive definition may also introduce paths. The circle $S^1$ has two generating constructors.
 \eq{b:S^1\qquad \ell:b=_{S^1}b}
@@ -573,7 +577,7 @@ How do we define a map \emph{out} of the circle? Pick a target type $X$, a point
 
 Map into the circle itself. Choose $a=b$ and $q=\ell\cdot\ell$. One circuit now maps to two. Choose $q=\rf_b$ instead and a constant map fits the bill. Both choices agree at $b$.
 
-The dependent version is circle induction. For a family $P$ over the circle, to define a section give $u:P(b)$ and a path $\tr_P(\ell,u)=u$. We will use this compatibility test on p.\ 28.
+The dependent version is circle induction. For a family $P$ over the circle, to define a section give $u:P(b)$ and a path $\tr_P(\ell,u)=u$. This is the condition that failed on p.~25. We will use it again on p.~28.
 
 \fin{Why one point can be enough}{A definition must also say where the generating path goes. A map into a set has no freedom left there. A map into a universe can use an entire symmetry of a type.}
 \end{pg}
@@ -600,15 +604,15 @@ Every integer occurs. Different counts certify different loops. Could two differ
 \fin{The remaining problem}{A measuring device may lose information. In \trylab{4}see what a parity detector misses. To show the integer counter loses nothing, we need an inverse.}
 \end{pg}
 \begin{pg}{Why counting loses nothing}
-The theorem is $(b=_{S^1}b)\simeq\Z$. Here is the proof in outline, including the step at which a plausible shortcut breaks down. Write $\ell^n$ for repeated circuits, reversing direction when $n$ is negative.
+The theorem is $(b=_{S^1}b)\simeq\Z$. We sketch the proof. Write $\ell^n$ for repeated circuits, reversing direction when $n$ is negative.
 
 \lab{First round trip}Start with $n$. Decode it as $\ell^n$, then count. Integer induction and the two transport rules give $\mathsf{wind}(\ell^n)=n$.
 
-\lab{Second round trip}We want $\ell^{\mathsf{wind}(p)}=p$. Attempting path induction directly fixes both ends of $p$, the trap on p.\ 19. Free the far endpoint. For $x:S^1$ define
+\lab{Second round trip}We want $\ell^{\mathsf{wind}(p)}=p$. Attempting path induction directly fixes both ends of $p$, the trap on p.~13. Free the far endpoint. For $x:S^1$ define
 \eq{E_x:(b=x)\to C(x),\qquad E_x(p)=\tr_C(p,0).}
 We need a decoder $D_x:C(x)\to(b=x)$ for \emph{all} $x$. By circle induction, give $D_b(n)=\ell^n$ and check that it survives transport around $\ell$. The input count advances by one and the output path acquires a final circuit. The compatibility equation is
 \eq{D_b(n+1)=D_b(n)\cdot\ell.}
-This is the power law, proved by integer induction and path cancellation. Function extensionality assembles the pointwise check. Circle induction now gives $D_x$ everywhere.
+For $n=-1$ this demands $\rf_b=\ell^{-1}\cdot\ell$, the reverse of a cancellation path (p.~20). The other negative cases cancel a final inverse in the same way. Positive powers work by definition. Function extensionality assembles the pointwise check. Circle induction now gives $D_x$ everywhere.
 
 Finally prove $D_x(E_x(p))=p$ by path induction. At $x=b$ and $p=\rf_b$ we need $\ell^0=\rf_b$, exactly the definition of the zeroth power. Specialize back to $b$.
 
@@ -633,7 +637,7 @@ A \emph{1-type} has sets as its identity types. The circle is an example. Its lo
 
 The levels are cumulative. A proposition is also a set, and a set is also a 1-type. Going up a level permits an extra distinction. It does not require one.
 
-\fin{A common confusion}{The bit type is a set. The universe containing it is not a set, since two paths from $\B$ to itself differ (p.\ 25). Always ask at which level the comparison lives.}
+\fin{A common confusion}{The bit type is a set. The universe containing it is not a set, since two paths from $\B$ to itself differ (p.~19). Always ask at which level the comparison lives.}
 \end{pg}
 \begin{pg}{Forgetting on purpose}
 A database query finds a record satisfying $P$. Do you want the record, or will a guarantee of existence do? The distinction changes what a subsequent operation is allowed to compute.
@@ -690,27 +694,25 @@ In cubical type theory a path can be described by a term depending on an interva
 \end{fig}
 \captn{The square has $H(i,0)=p(i)$ and $H(i,1)=q(i)$. Along its vertical edges the endpoints stay fixed. Giving the interior is the comparison.}
 
-Here is a small dividend. Given pointwise paths $h(x)$ from $f(x)$ to $g(x)$, hold $i$ fixed and form the function $x\mapsto h(x)(i)$. Vary $i$. At one end the entire function is $f$, at the other it is $g$. We have written a path of functions directly.
-\eq{i\longmapsto\big(\lambda x.\,h(x)(i)\big)}
+Say $h(x)$ identifies the answers of two functions $f,g:A\to B$ at each $x$. If $p:x=y$, we have two routes from $f(x)$ to $g(y)$. Compare at $x$ first, or change the input first. In ordinary path notation the desired 2-path has type
+\eq{h(x)\cdot\ap_g(p)=\ap_f(p)\cdot h(y).}
+Imagine riding along $p$. At each instant $i$, the comparison $h(p(i))$ itself has a parameter $j$. Together these give the square $H(i,j)=h(p(i))(j)$. Its four faces are exactly the four paths in the equation.
 
-This explains why function extensionality is natural in a cubical setting. Cohen, Coquand, Huber and Mörtberg also give a computational treatment of univalence using richer rules for types and partial cubes.
-
-\fin{A dimension is formal}{The interval parameter carries boundary information. It need not be a real number. Drawing a square creates no guarantee that the prescribed boundary has a filler.}
+\fin{Check the faces}{In \texttt{Paths.agda}, \texttt{square} checks this boundary directly. The picture above shows the special case of fixed side edges. With varying sides the same construction expresses naturality.}
 \end{pg}
-
-\partx{V\quad / \quad WHAT CAN A MACHINE CERTIFY?}
+\partx{VI\quad / \quad WHAT CAN A MACHINE CERTIFY?}
 \begin{pg}{The model proposes a proof}
 \plate{0}{1026}
 Give a language model a theorem and let it suggest proof steps. A proof assistant can report the remaining goals after each step. The model can try again. LeanDojo is a published example of research on this kind of search with Lean.
 
-Here is the composition argument from p.\ 11 in Lean syntax.
+Here is \texttt{chain} from \texttt{lean/Workshop.lean} (p.~8).
 \par{\ttfamily\fontsize{9.8}{12.5}\selectfont\color{sea}
 theorem chain (A B C : Prop) (f : A → B) (g : B → C) :\\
 \hspace*{1em}A → C := fun a => g (f a)\par}
 
-A tactic script could build the same term indirectly. The kernel checks a term against the declared theorem in the given environment. Inspect the statement and its dependencies. In Lean, \texttt{\#print axioms chain} requests the axioms behind this particular declaration. An admitted gap such as \texttt{sorry} matters even if the file compiles.
+Lean checks the proof term. Run \texttt{\#print axioms Workshop.chain}. This proof uses no axioms. Try \texttt{twice}, which promotes pointwise agreement to function equality. Its dependency list includes \texttt{Quot.sound}. The list records what the derivation uses.
 
-\fin{Keep the systems distinct}{In Lean, proofs of a given proposition are interchangeable by definition. This example uses the common logical core. It makes no use of the higher paths of HoTT.}
+\fin{A revealing contrast}{Lean accepts \texttt{sameProof} for arbitrary proofs of a fixed equality in \texttt{Prop}. In Cubical Agda, \texttt{distinct} separates two paths with the same endpoints. What a proof can record depends on the foundations.}
 \end{pg}
 \begin{pg}[22]{A sorter that throws it all away}
 Ask for a program that sorts a list of natural numbers. An assistant proposes the following type, where $L$ is the type of such lists and $\mathsf{Sorted}$ means nondecreasing.
@@ -742,18 +744,18 @@ A system sees an unfamiliar two-element type. It knows there are two elements, b
 
 Define $T=\sum_{X:\U}\|X\simeq\B\|$. Each point is a type together with the mere fact that it has two elements. The request is a section
 \eq{d:\prod_{t:T}\pi_1(t).}
-Take $t_0$ to be the bit type with its evident witness. The swap loop from p.\ 25 lifts to a loop at $t_0$, because the second component is a mere proposition. Along any loop a dependent function must return to its given value after transport. This follows by path induction with the far endpoint free.
+Take $t_0$ to be the bit type with its evident witness. By the pair rule on p.~21, the swap loop from p.~19 lifts to a loop at $t_0$, because the second component is a mere proposition. Along any loop a dependent function must return to its given value after transport. This follows by path induction with the far endpoint free.
 
 Thus $\flip(d(t_0))=d(t_0)$. Neither bit satisfies the equation. The requested section cannot exist.
 
-\fin{Change the input}{With an actual equivalence $e:X\simeq\B$, choose $e^{-1}(0)$. The missing information was a labeling. More search cannot supply a symmetry-respecting choice from the weaker input.}
+\fin{Change the input}{With an actual equivalence $e:X\simeq\B$, choose $e^{-1}(0)$. The missing information was a labeling. This is the abstract version of the tied units on p.~24.}
 \end{pg}
 \begin{pg}{Can this fragment be finished?}
 \vspace{6pt}\plate{514}{514}
 Fix a prefix length. A model produces a prefix $u:F$. Let $G$ be the type of acceptable complete answers and $r:G\to F$ take each answer to its prefix. What can come after $u$?
 \eq{\mathsf{Ext}(u)=\sum_{g:G}(r(g)=u)}
 
-This is the fiber from p.\ 23. A point gives a whole answer and a witness that the fragment was preserved. Its propositional truncation says only that completion is possible. Contractibility would be a much stronger demand, making all completions agree up to coherent equality.
+This is the fiber from p.~17. A point gives a whole answer and a witness that the fragment was preserved. Its propositional truncation says only that completion is possible. Contractibility would be a much stronger demand, making all completions agree up to coherent equality.
 
 Consider length-three bit strings with exactly one $1$. At length two, $00$ has a unique completion and $11$ has none. At length one, the prefix $0$ has two possible completions.
 
@@ -773,13 +775,13 @@ Let $L$ and $R$ be the types of partial descriptions and let $O$ describe what b
 \end{fig}
 This is a homotopy pullback. If $O$ consists of raw strings in a set, equality still demands the same string. If it records structured camera systems with appropriate identifications, the witness can encode a relabeling preserving the relevant data.
 
-A match need not come from a global scene. That requires a further construction or a gluing theorem. For three fragments even the chosen identifications may conflict, as on p.\ 31.
+Let $G$ be the type of complete scenes. Restricting a scene gives a map $r:G\to M$, where $M$ is the displayed type. For a match $m:M$, the question is now $\sum_{g:G}(r(g)=m)$. We have met exactly this fiber on p.~36.
 
-\fin{A research question}{Can we choose what to preserve on overlaps so that independently generated fragments can be joined, and a single author’s unfinished work can be continued? Both questions turn on the information carried by a witness.}
+\fin{A research question}{When is $r$ an equivalence? Then every match has a coherent, essentially unique whole. Notebook 04 explores weaker goals, including several acceptable continuations and none at all.}
 \end{pg}
 \partx{WORKSHOP\quad / \quad PROBLEMS}
 \begin{pg}{Six tests for the impatient}\setlength{\parskip}{4pt plus 1pt}
-{\sffamily\fontsize{10.4}{13}\selectfont\color{slate}Each number matches a lab in the Git repository. You can also extract \texttt{Workshop.zip} from the PDF’s attachments and open \texttt{workshop.html} offline. Answers are on \go{39}{page 39}.\par}
+{\sffamily\fontsize{10.4}{13}\selectfont\color{slate}Extract \texttt{Workshop.zip} from the attachments, then open \texttt{workshop.html}. The lab numbers match the questions. For a notebook, use \href{https://colab.research.google.com/}{Google Colab} and choose File $\to$ Upload notebook.\par}
 
 
 \subt{\hypertarget{lab1}{1}\quad A process transformer}
@@ -792,10 +794,10 @@ Let $B(0)=\mathbf 0$ and $B(1)=\B$. Count the inhabitants of $\sum_{i:\B}B(i)$ a
 A colleague claims that $\flip(x)=x$ because $\flip$ is an equivalence. Locate the error and supply an equation that really does follow from the fact that flip is self-inverse.
 
 \subt{\hypertarget{lab4}{4}\quad A cheaper winding detector}
-Replace the integer counter on p.\ 27 by a bit and successor by flip. Which loops become indistinguishable to the detector? Give two distinct loops producing the same observation.
+Replace the integer counter on p.~27 by a bit and successor by flip. Which loops become indistinguishable to the detector? Give two distinct loops producing the same observation.
 
 \subt{\hypertarget{lab5}{5}\quad A smaller counterexample}
-The proposed sorter preserves length, is sorted and has exactly the same \emph{set} of entries as the input. Find a shortest input on which it can still give the wrong answer.
+The sorter preserves length, is sorted and has exactly the same \emph{set} of entries as the input. Find a shortest input on which it can still give the wrong answer.
 
 \subt{\hypertarget{lab6}{6}\quad A local success}
 Three agents each supply one bit. Exactly one bit must be $1$. They all return $0$. Can each pair of commitments be extended to a valid triple? Can all three be retained?
@@ -824,20 +826,22 @@ The legal triples are $100,010,001$. Each pair of zeros can be retained by putti
 \end{pg}
 \partx{FIELD GUIDE\quad / \quad SOURCES}
 \begin{pg}{Where to go deeper}
-The titles link to the full texts. Page ranges refer to this booklet.
+Six companion essays appear in \texttt{Detours.pdf}.
 
 \subt{Dependent types and paths \hfill 3--25}
 \href{https://homotopytypetheory.org/book/}{The Univalent Foundations Program, \emph{Homotopy Type Theory: Univalent Foundations of Mathematics}} (2013). Read chapter 1 for the rules, chapter 2 for paths and transport, and chapter 4 for equivalent formulations of equivalence. Chapter 4 also proves function extensionality from univalence.
 
-\href{https://arxiv.org/abs/2212.11082}{Egbert Rijke, \emph{Introduction to Homotopy Type Theory}} (2022 preprint). Parts I and II give a second route through dependent type theory and the hierarchy of truncated types, with exercises.
+\href{https://arxiv.org/abs/2212.11082}{Egbert Rijke, \emph{Introduction to Homotopy Type Theory}} (2022). A second route into the subject, with exercises.
+
+\href{https://arxiv.org/abs/2209.04836}{Ainsworth, Hayase and Srinivasa, \emph{Git Re-Basin}} (2023). For the practical problem behind the tiny network on pp.~22--24, see their treatment of hidden-unit permutations.
 
 \subt{Circles and higher structure \hfill 26--32}
 \href{https://arxiv.org/abs/1301.3443}{Daniel R. Licata and Michael Shulman, \emph{Calculating the Fundamental Group of the Circle in Homotopy Type Theory}} (2013). Compare the encode--decode argument with the HoTT book, §8.1. For higher inductive types and truncation see chapters 6 and 7.
 
-\href{https://arxiv.org/abs/1611.02108}{Cyril Cohen, Thierry Coquand, Simon Huber and Anders Mörtberg, \emph{Cubical Type Theory}} (2016 preprint). The early sections explain interval dimensions and paths. The later treatment of univalence is more demanding.
+\href{https://arxiv.org/abs/1611.02108}{Cyril Cohen, Thierry Coquand, Simon Huber and Anders Mörtberg, \emph{Cubical Type Theory}} (2016 preprint). The opening sections explain dimensions and paths.
 
 \subt{Proof assistants and AI \hfill 33--37}
-\href{https://arxiv.org/abs/2306.15626}{Kaiyu Yang et al., \emph{LeanDojo: Theorem Proving with Retrieval-Augmented Language Models}} (NeurIPS 2023). Pair it with the Lean Language Reference chapters on \href{https://lean-lang.org/doc/reference/latest/Tactic-Proofs/}{tactic proofs} and \href{https://lean-lang.org/doc/reference/latest/Axioms/}{axioms}. The arguments on pp.\ 35--37 are applications of the earlier mathematics.
+\href{https://arxiv.org/abs/2306.15626}{Kaiyu Yang et al., \emph{LeanDojo: Theorem Proving with Retrieval-Augmented Language Models}} (NeurIPS 2023). See also Lean on \href{https://lean-lang.org/doc/reference/latest/Tactic-Proofs/}{tactic proofs} and \href{https://lean-lang.org/doc/reference/latest/Axioms/}{axioms}. For higher paths, see the \href{https://agda.readthedocs.io/en/v2.8.0/language/cubical.html}{Cubical Agda reference}.
 
 \fin{One question to take away}{If I replace this construction by another one you call equal, what, precisely, am I still allowed to observe?}
 \end{pg}

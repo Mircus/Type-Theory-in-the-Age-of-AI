@@ -30,7 +30,7 @@ input[type=text]{width:150px;letter-spacing:1px}
 svg{width:100%;display:block}svg text{font:20px Georgia,serif;fill:var(--paper);text-anchor:middle;dominant-baseline:middle}
 svg .note{font:15px system-ui,sans-serif;fill:var(--mint)}
 svg .em{fill:var(--gold);font:bold 24px Georgia,serif}
-#result{font-weight:600;color:var(--green);padding:13px 0 6px}
+aside{font-size:14px;color:var(--green);padding:14px 0;line-height:1.7;border-top:1px solid var(--rule)}aside a{color:var(--green);font-weight:600}input[type=range]{accent-color:var(--green);width:230px;padding:5px 0}#result{font-weight:600;color:var(--green);padding:13px 0 6px}
 #prompt{font:19px/1.4 Georgia,serif;margin:14px 0}
 summary{cursor:pointer;color:var(--green);font-weight:700}
 details{padding:13px 0;border-top:1px solid var(--rule)}
@@ -42,13 +42,13 @@ footer a{font-size:14px;font-weight:bold;color:var(--green)}
 @media(max-width:800px){main{display:block;margin:12px auto;padding:0 10px}nav{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px}nav small{display:none}nav a{padding:8px;font-size:13px;gap:6px}header div{flex-wrap:wrap;gap:4px}header{padding:16px}#panel{padding:6px}form{gap:8px}select{padding:6px}svg .note{font-size:20px}svg text{font-size:24px}footer{flex-wrap:wrap}}
 </style>
 <header><div><strong>Type Theory in the Age of AI</strong><small>Math for the Impatient</small></div></header>
-<main><nav aria-label="Workshop exercises"><small>Six experiments</small></nav>
+<main><nav aria-label="Workshop exercises"><small>Six labs + model studio</small></nav>
 <article><div class="eyebrow" id="pages"></div><h1></h1>
 <p id="intro"></p><form onsubmit="return false"></form>
 <div id="panel"></div><div role="status" id="result"></div>
 <p id="prompt"></p>
 <details><summary>Why does this happen?</summary><p id="why"></p></details>
-<footer><code></code><a id="next"></a></footer></article></main>
+<aside></aside><footer><code></code><a id="next"></a></footer></article></main>
 <noscript>Enable JavaScript locally or use the Python exercises.</noscript>
 <script>
 'use strict'
@@ -68,7 +68,7 @@ const bits=[0,1], pair=['Identity','Flip']
 let walk=''
 const labs=[
 {
-name:'Transform a process',pages:'7–8',title:'What surrounds the process?',
+name:'Transform a process',pages:'6–8',title:'What surrounds the process?',
 intro:'Choose three maps on bits. The new process takes b through g, then h, then f. Each row traces one possible input.',
 controls:()=>select('g','First · g',maps,1)+select('h','Middle · h',maps)+select('f','Last · f',maps,1),
 update(){
@@ -86,7 +86,7 @@ prompt:'Set h to identity. Which choices of f and g return both inputs unchanged
 why:'The transformed identity is f ∘ g. This must equal the identity on B. For a non-identity h the output can change even if this law holds. On bits both sets have the same finite size. The Python examples also try maps between different sets.'
 },
 {
-name:'Count the fibers',pages:'14–16',title:'One answer or a whole section?',
+name:'Count the fibers',pages:'9–10',title:'One answer or a whole section?',
 intro:'Each vertical column is a fiber. Pick one point anywhere for a dependent sum. A dependent product requires one choice in every column.',
 controls:()=>[2,3,2,3].map((n,i)=>select('n'+i,'Fiber '+i,[0,1,2,3,4],n)).join('')+button('Empty fiber 0','empty'),
 update(){
@@ -104,7 +104,7 @@ prompt:'Can you keep the sum at ten while reducing the product to zero?',
 why:'The sizes 0, 3, 3, 4 work. The sum counts tagged choices. Independent choices multiply, so any empty factor kills the product. A base with no inputs at all is different. It admits exactly one empty section.'
 },
 {
-name:'Compare two routes',pages:'3, 9, 25, 31',title:'Every map is reversible. Do they agree?',
+name:'Compare two routes',pages:'3, 7, 19, 31',title:'Every map is reversible. Do they agree?',
 intro:'Translate one channel from A to C, either through B or directly. Choose identity or flip on each edge. Count one unit of work per flip.',
 controls:()=>select('u','A → B',pair,1)+select('v','B → C',pair,1)+select('w','A → C',pair,1)+select('x','Input',[0,1]),
 update(){
@@ -121,7 +121,7 @@ prompt:'Repair the triangle by changing just the direct edge. Does the repair al
 why:'Two flips act like identity on bits, while spending two units. The direct identity costs zero. The bit calculation models the action of transport. It does not construct a universe or prove univalence.'
 },
 {
-name:'Measure a loop',pages:'26–30',title:'What can a bit remember?',
+name:'Measure a loop',pages:'25–30',title:'What can a bit remember?',
 intro:'Take a positive or a negative turn. A lift to the integer cover tracks the signed number of turns. A second detector only records parity.',
 controls:()=>button('− Turn','minus')+button('+ Turn','plus')+button('Try ++−','example')+button('Reset','reset'),
 update(){
@@ -166,6 +166,24 @@ update(){
 },
 prompt:'Start at 000. Which position must change to keep A and B? Can you keep the same repair when B and C must stay fixed?',
 why:'Each pair can point to a different witness. A joint solution requires one common witness. Setting C to ? reveals the unique completion 001 of 00. Setting A and B to 1 makes the fiber empty.'
+},{
+name:'Merge two models',pages:'21–24',title:'Where did the V go?',
+intro:'Two networks compute the absolute value of x. Their hidden units appear in opposite orders. Drag the mixing weight. Then align the units and compare the result at x = 3.',
+controls:()=>'<label>Share of model B<input id="mix" type="range" min="0" max="100" step="5" value="50"></label>'+select('match','Unit correspondence',['Use slot numbers','Align by swapping']),
+update(){
+ const t=Number(val('mix'))/100, aligned=document.getElementById('match').selectedIndex===1
+ const w=aligned?1:1-2*t, F=x=>Math.max(0,w*x)+Math.max(0,-w*x)
+ let s=line(50,191,550,191,'#537380')+line(300,16,300,200,'#537380')
+ s+='<path d="M65 28 L300 191 L535 28" fill="none" stroke="#75dbca" stroke-width="7" stroke-linecap="round"/>'
+ const h=191-163*F(4)/4
+ s+='<path d="M65 '+h+' L300 191 L535 '+h+'" stroke="#ffd071" stroke-dasharray="9 6" stroke-width="4" fill="none"/>'
+ s+=dot(476.25,191-163*F(3)/4,6)+text(65,215,'−4')+text(300,215,'0')+text(535,215,'4')
+ s+=text(165,250,'Teal · original','note')+text(435,250,'Gold · mixed','note')
+ draw(s,'Original and mixed models. For input three the mixed output is '+F(3).toFixed(2),276)
+ return 'Mix '+Math.round(100*t)+'% · weights ('+w.toFixed(2)+', '+(-w).toFixed(2)+') · F(3) = '+F(3).toFixed(2)
+},
+prompt:'Why does swapping two coordinates before averaging make the whole curve survive at every mixing weight?',
+why:'With raw slots the average weights are (1−2t, 2t−1). Thus the output is |1−2t| times |x|. With the correspondence, the two weight vectors coincide. Notebook 02 asks what happens when there are several equally valid correspondences.'
 }]
 function audit(x,y){
  const sorted=s=>[...s].sort().join(''), set=s=>sorted(new Set(s))
@@ -183,15 +201,19 @@ function extend(p){return ['001','010','100'].filter(t=>[...p].every((c,i)=>c===
 let index=0
 function update(){$('#result').textContent=labs[index].update()}
 function show(){
- index=/^#lab[1-6]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0
+ index=/^#lab[1-7]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0
  const lab=labs[index]; walk=''
- $('nav').innerHTML='<small>Six experiments</small>'+labs.map((l,i)=>'<a '+(i===index?'aria-current="page"':'')+' href="#lab'+(i+1)+'"><span>0'+(i+1)+'</span>'+l.name+'</a>').join('')
- $('#pages').textContent='Lab 0'+(index+1)+'   /   Booklet pp. '+lab.pages
+ $('nav').innerHTML='<small>Six labs + model studio</small>'+labs.map((l,i)=>'<a '+(i===index?'aria-current="page"':'')+' href="#lab'+(i+1)+'"><span>0'+(i+1)+'</span>'+l.name+'</a>').join('')
+ $('#pages').textContent=(index===6?'Model studio':'Lab 0'+(index+1))+'   /   Booklet pp. '+lab.pages
  $('h1').textContent=lab.title; $('#intro').textContent=lab.intro
  form.innerHTML=lab.controls(); $('#prompt').textContent=lab.prompt
  $('details').open=false; $('#why').textContent=lab.why
- $('code').textContent='python3 check.py '+(index+1)
- $('#next').href='#lab'+((index+1)%6+1); $('#next').textContent=index===5?'Back to lab 1 ↗':'Next lab →'
+ const notebook=['01_Processes','01_Processes','03_Loops','03_Loops','04_Completion','04_Completion','02_Alignment'][index]
+ const formal=['lean/Workshop.lean','lean/Workshop.lean','cubical/Paths.agda','cubical/Paths.agda','lean/Workshop.lean','lean/Workshop.lean','lean/Workshop.lean'][index]
+ const symbol=['preservesId','noSection','distinct','liftTurn','passesWeak','differentRescues','noSingleWinner · winnersMove'][index]
+ $('aside').innerHTML='<strong>Continue</strong> · <a download href="notebooks/'+notebook+'.ipynb">'+notebook+'.ipynb</a> · <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Open Colab</a> and upload the notebook.<br>Proof · <a download href="'+formal+'">'+formal+'</a> · '+symbol
+ $('code').textContent=index===6?'Notebook 02 · §3':'python3 check.py '+(index+1)
+ $('#next').href='#lab'+((index+1)%7+1); $('#next').textContent=index===6?'Back to lab 1 ↗':index===5?'Model studio →':'Next lab →'
  update()
 }
 form.addEventListener('input',update)

@@ -1,6 +1,6 @@
 # Type Theory in the Age of AI
 
-This is the editable source for the 6 × 9 inch illustrated booklet. The PDF has 40 pages including the cover. Its contents page links to the five parts and the workshop. The footer returns to the contents.
+This is the editable source for the 6 × 9 inch illustrated booklet. The PDF has 40 pages including the cover. Its contents page links to the six parts and the workshop. The footer returns to the contents.
 
 ## Build
 
@@ -17,8 +17,8 @@ The second pass sets the cover position and PDF bookmarks. The output is book.pd
 
 Each pg environment holds a single page. The diagram code lives beside the text it illustrates. The optional argument of pg controls the title size. The title, page number, links and bottom line are handled by the page template. The body has a fixed height, so check the HEIGHT messages in the log and inspect any overfull box warnings after changing the text or fonts. If you move a topic, update the printed page references by hand.
 
-The cover art and the three panels of plates.png were generated for this booklet. The mathematical diagrams are drawn directly in TikZ. The short Lean example illustrates syntax. The booklet is a mathematical exposition, with a proof sketch on page 28. It is not a formalized proof development.
+The cover art and the three panels of plates.png were generated for this booklet. The mathematical diagrams are drawn directly in TikZ. The accompanying Lean and Cubical Agda modules check selected results. See ../PROOFS.md for their scope. The circle calculation on page 28 is a proof sketch.
 
 ## Package the companion edition
 
-After the two XeLaTeX passes, return to the repository root. Run `python3 book/package.py` with PyMuPDF installed. This step embeds the offline Workshop.zip attachment in the 40-page PDF. The script updates the root PDF, so save a copy of any edits to that file first. To add the attachment again after editing the workshop, rerun the script using the same unmodified typeset book/book.pdf.
+Run the same two XeLaTeX passes with detours.tex to produce the six companion pages. Then return to the repository root. Run `python3 book/package.py` with PyMuPDF installed. This step embeds the offline Workshop.zip attachment in the 40-page PDF. The script updates the root PDF, so save a copy of any edits to that file first. To add the attachment again after editing the workshop, rerun the script using the same unmodified typeset book/book.pdf.

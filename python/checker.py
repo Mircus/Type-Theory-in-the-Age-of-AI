@@ -1,4 +1,4 @@
-"""A small type checker for the simply typed lambda calculus, pp. 4–8 and 11.
+"""A small type checker for the simply typed lambda calculus, pp. 4–8.
 
 A type is a name or an Arrow. Terms are variable names, annotated lambdas
 and applications. This fragment has no definitional equality beyond literal
@@ -70,7 +70,7 @@ transformer = Lam('h', Arrow(A, A),
 environment = {'f': Arrow(A, B), 'g': Arrow(B, A)}
 
 if __name__ == '__main__':
-    print('Composition, p. 11     ', infer(chain))
+    print('Composition, p. 8      ', infer(chain))
     print('Transformer, p. 38     ', infer(transformer, environment))
     try:
         infer(App('f', 'b'), {**environment, 'b': B})
